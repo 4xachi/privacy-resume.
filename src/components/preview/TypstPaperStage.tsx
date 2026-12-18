@@ -100,10 +100,20 @@ export default function TypstPaperStage({
   const handleDownloadPng = async () => {
     setExportMenuOpen(false);
     try {
-      await typstService.exportPngFromSvg(
-        svgMarkup,
-        `${slugifyFilename(resume.name)}.png`,
-        3
+      await flushAutosave();
+      const latest = useAppStore.getState().currentResume || resume;
+      const latestPhoto = latest.resumeData.personalInfo.photo;
+      const latestSource = buildResumeTypst(
+        latest.resumeData,
+        latest.template,
+        latest.design || design,
+        Boolean(latestPhoto)
+      );
+      await typstService.exportPngFromPdf(
+        latestSource,
+        `${slugifyFilename(latest.name)}.png`,
+        latestPhoto,
+        2.5
       );
       addToast("High-DPI PNG downloaded.", "success");
     } catch (err: any) {
@@ -115,7 +125,13 @@ export default function TypstPaperStage({
     setExportMenuOpen(false);
     try {
       await flushAutosave();
-      await exportResumeToDocx(resume.resumeData, slugifyFilename(resume.name));
+      const latest = useAppStore.getState().currentResume || resume;
+      await exportResumeToDocx(
+        latest.resumeData,
+        slugifyFilename(latest.name),
+        latest.template,
+        latest.design || design
+      );
       addToast("Word (.docx) downloaded.", "success");
     } catch (err: any) {
       addToast(`DOCX export failed: ${err?.message || err}`, "error");

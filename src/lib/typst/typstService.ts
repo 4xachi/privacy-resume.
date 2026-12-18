@@ -1,3 +1,8 @@
+import * as pdfjsLib from "pdfjs-dist";
+import pdfjsWorker from "pdfjs-dist/build/pdf.worker.mjs?url";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
+
 type PendingJob = {
   resolve: (value: any) => void;
   reject: (err: Error) => void;
@@ -96,66 +101,79 @@ class TypstService {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  async exportPngFromSvg(
-    svgMarkup: string,
+  /**
+   * Renders the compiled Typst PDF via pdfjs-dist onto an offscreen 2D canvas.
+   * Avoids SVG <img> canvas tainting in Brave/Chromium and guarantees 1:1 parity with PDF.
+   */
+  async exportPngFromPdf(
+    mainContent: string,
     filename: string,
-    scale = 3
+    photoDataUrl?: string,
+    scale = 2.5
   ): Promise<void> {
-    if (!svgMarkup) throw new Error("No preview available to export.");
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(svgMarkup, "image/svg+xml");
-    const svgEl = doc.querySelector("svg");
-    if (!svgEl) throw new Error("Invalid Typst SVG output.");
+    const pdfBytes = await this.compileToPdf(mainContent, photoDataUrl);
+    const pdf = await pdfjsLib.getDocument({ data: pdfBytes }).promise;
+    const pageCanvases: HTMLCanvasElement[] = [];
 
-    const vb = svgEl.getAttribute("viewBox")?.split(/\s+/).map(Number);
-    const width =
-      vb && vb.length === 4 ? vb[2] : parseFloat(svgEl.getAttribute("width") || "612");
-    const height =
-      vb && vb.length === 4 ? vb[3] : parseFloat(svgEl.getAttribute("height") || "792");
+    let totalHeight = 0;
+    let maxWidth = 0;
+    const gap = 24;
 
-    svgEl.setAttribute("width", String(width));
-    svgEl.setAttribute("height", String(height));
-
-    const serialized = new XMLSerializer().serializeToString(svgEl);
-    const svgBlob = new Blob([serialized], {
-      type: "image/svg+xml;charset=utf-8",
-    });
-    const svgUrl = URL.createObjectURL(svgBlob);
-
-    try {
-      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = () => reject(new Error("Failed to rasterize SVG."));
-        image.src = svgUrl;
-      });
-
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({ scale });
       const canvas = document.createElement("canvas");
-      canvas.width = Math.round(width * scale);
-      canvas.height = Math.round(height * scale);
+      canvas.width = Math.round(viewport.width);
+      canvas.height = Math.round(viewport.height);
       const ctx = canvas.getContext("2d");
       if (!ctx) throw new Error("Could not create 2D canvas context.");
 
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-      const pngBlob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, "image/png")
-      );
-      if (!pngBlob) throw new Error("Failed to encode PNG.");
+      await page.render({
+        canvasContext: ctx,
+        viewport,
+        canvas,
+      } as any).promise;
 
-      const pngUrl = URL.createObjectURL(pngBlob);
-      const a = document.createElement("a");
-      a.href = pngUrl;
-      a.download = filename.endsWith(".png") ? filename : `${filename}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
-    } finally {
-      URL.revokeObjectURL(svgUrl);
+      pageCanvases.push(canvas);
+      maxWidth = Math.max(maxWidth, canvas.width);
+      totalHeight += canvas.height + (i > 1 ? gap : 0);
     }
+
+    let finalCanvas: HTMLCanvasElement;
+    if (pageCanvases.length === 1) {
+      finalCanvas = pageCanvases[0];
+    } else {
+      finalCanvas = document.createElement("canvas");
+      finalCanvas.width = maxWidth;
+      finalCanvas.height = totalHeight;
+      const ctx = finalCanvas.getContext("2d");
+      if (!ctx) throw new Error("Could not create 2D canvas context.");
+      ctx.fillStyle = "#f4f4f0";
+      ctx.fillRect(0, 0, maxWidth, totalHeight);
+
+      let y = 0;
+      for (const pc of pageCanvases) {
+        ctx.drawImage(pc, 0, y);
+        y += pc.height + gap;
+      }
+    }
+
+    const pngBlob = await new Promise<Blob | null>((resolve) =>
+      finalCanvas.toBlob(resolve, "image/png")
+    );
+    if (!pngBlob) throw new Error("Failed to encode PNG.");
+
+    const pngUrl = URL.createObjectURL(pngBlob);
+    const a = document.createElement("a");
+    a.href = pngUrl;
+    a.download = filename.endsWith(".png") ? filename : `${filename}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
   }
 }
 
