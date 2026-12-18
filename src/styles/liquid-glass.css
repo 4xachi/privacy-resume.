@@ -1,0 +1,87 @@
+/*
+ * Apple Liquid Glass — 3-Tier Progressive Enhancement
+ * Strictly applied to static floating chrome (rails, bottom nav, floating pills, sheets)
+ * to preserve 60fps performance across desktop and mobile.
+ */
+
+:root {
+  --lg-bg: rgba(255, 255, 255, 0.72);
+  --lg-bg-strong: rgba(255, 255, 255, 0.86);
+  --lg-border: rgba(255, 255, 255, 0.65);
+  --lg-outer-border: rgba(15, 23, 42, 0.08);
+  --lg-specular-top: rgba(255, 255, 255, 0.92);
+  --lg-specular-bottom: rgba(15, 23, 42, 0.06);
+  --lg-shadow: 0 12px 36px -8px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+.dark {
+  --lg-bg: rgba(19, 25, 36, 0.72);
+  --lg-bg-strong: rgba(19, 25, 36, 0.88);
+  --lg-border: rgba(255, 255, 255, 0.16);
+  --lg-outer-border: rgba(255, 255, 255, 0.08);
+  --lg-specular-top: rgba(255, 255, 255, 0.22);
+  --lg-specular-bottom: rgba(0, 0, 0, 0.45);
+  --lg-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.liquid-glass {
+  background: linear-gradient(155deg, var(--lg-bg-strong), var(--lg-bg));
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--lg-outer-border);
+  box-shadow:
+    var(--lg-shadow),
+    inset 0 1px 0 var(--lg-specular-top),
+    inset 0 -1px 0 var(--lg-specular-bottom);
+  transform: translateZ(0);
+}
+
+.liquid-glass-pill {
+  background: linear-gradient(160deg, var(--lg-bg-strong), var(--lg-bg));
+  backdrop-filter: blur(18px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  border: 1px solid var(--lg-border);
+  box-shadow:
+    var(--lg-shadow),
+    inset 0 1.5px 1px var(--lg-specular-top),
+    inset 0 -1px 1px var(--lg-specular-bottom);
+  transform: translateZ(0);
+}
+
+/* Tier 1 Chromium optical refraction on static floating pills */
+@supports (backdrop-filter: blur(1px) url(#liquid-glass-refract)) {
+  .liquid-glass-refract {
+    backdrop-filter: blur(16px) saturate(185%) url(#liquid-glass-refract);
+  }
+}
+
+.liquid-glass-sheet {
+  background: var(--lg-bg-strong);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border-top: 1px solid var(--lg-border);
+  box-shadow:
+    0 -16px 48px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 var(--lg-specular-top);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass,
+  .liquid-glass-pill,
+  .liquid-glass-refract,
+  .liquid-glass-sheet {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--surface) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Privacy CV",
+  "description": "Build, analyze, and optimize professional CVs and resumes completely in your browser. Your data never leaves your device.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
