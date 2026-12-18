@@ -240,7 +240,7 @@ interface AppState {
 const initialTheme: ThemeMode =
   (typeof localStorage !== "undefined" &&
     (localStorage.getItem("privacy_cv_theme") as ThemeMode)) ||
-  "system";
+  "light";
 applyThemeToDom(initialTheme);
 
 export const useAppStore = create<AppState>((set, get) => ({

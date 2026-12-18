@@ -111,7 +111,7 @@ export default function App() {
   }, [undo, redo]);
 
   const cycleTheme = () => {
-    const order: ThemeMode[] = ["system", "light", "dark"];
+    const order: ThemeMode[] = ["light", "dark", "system"];
     const next = order[(order.indexOf(theme) + 1) % order.length];
     setTheme(next);
   };
