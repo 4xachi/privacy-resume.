@@ -85,7 +85,7 @@ export default function TailorAtsView() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <Target className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+            <Target className="w-6 h-6 text-[#1F4E46] dark:text-[#4D9A89]" />
             Job Tailoring & ATS Keyword Heatmap
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -135,7 +135,7 @@ export default function TailorAtsView() {
             <button
               onClick={handleAiTailor}
               disabled={!hasGeminiKey || isTailoring || !jobDescription.trim()}
-              className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-45 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[#1F4E46] dark:bg-[#4D9A89] dark:text-[#111110] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-45 cursor-pointer"
             >
               {isTailoring ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

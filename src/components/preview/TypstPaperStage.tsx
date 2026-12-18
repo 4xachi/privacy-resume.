@@ -38,14 +38,20 @@ export default function TypstPaperStage({
   const pinchStartDistRef = useRef<number | null>(null);
   const pinchStartZoomRef = useRef<number>(1);
 
-  const typSource = buildResumeTypst(resume.resumeData, resume.template, design);
+  const photoDataUrl = resume.resumeData.personalInfo.photo;
+  const typSource = buildResumeTypst(
+    resume.resumeData,
+    resume.template,
+    design,
+    Boolean(photoDataUrl)
+  );
 
   useEffect(() => {
     let cancelled = false;
     setIsCompiling(true);
     const timer = setTimeout(async () => {
       try {
-        const svg = await typstService.compileToSvg(typSource);
+        const svg = await typstService.compileToSvg(typSource, photoDataUrl);
         if (!cancelled && svg !== null) {
           setSvgMarkup(svg);
           setCompileError(null);
@@ -63,7 +69,7 @@ export default function TypstPaperStage({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [typSource]);
+  }, [typSource, photoDataUrl]);
 
   const handleDownloadPdf = async () => {
     setIsExportingPdf(true);
@@ -71,14 +77,17 @@ export default function TypstPaperStage({
     try {
       await flushAutosave();
       const latest = useAppStore.getState().currentResume || resume;
+      const latestPhoto = latest.resumeData.personalInfo.photo;
       const latestSource = buildResumeTypst(
         latest.resumeData,
         latest.template,
-        latest.design || design
+        latest.design || design,
+        Boolean(latestPhoto)
       );
       await typstService.exportPdfDirect(
         latestSource,
-        `${slugifyFilename(latest.name)}.pdf`
+        `${slugifyFilename(latest.name)}.pdf`,
+        latestPhoto
       );
       addToast("PDF downloaded directly (ATS vector format).", "success");
     } catch (err: any) {
@@ -244,7 +253,7 @@ export default function TypstPaperStage({
             onClick={handleDownloadPdf}
             disabled={isExportingPdf}
             data-testid="download-pdf-btn"
-            className="h-8 sm:h-9 px-3 sm:px-4 rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-60 shrink-0 whitespace-nowrap"
+            className="h-8 sm:h-9 px-3 sm:px-4 rounded-full bg-[#1F4E46] hover:bg-[#183F38] dark:bg-[#4D9A89] dark:hover:bg-[#3E8475] dark:text-[#111110] text-white text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-60 shrink-0 whitespace-nowrap"
           >
             {isExportingPdf ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />

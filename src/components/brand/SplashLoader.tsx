@@ -24,7 +24,7 @@ export default function SplashLoader({ show }: SplashLoaderProps) {
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="w-24 h-24 rounded-[28px] liquid-glass-pill flex items-center justify-center text-[#082F5E] dark:text-white shadow-xl"
+            className="w-24 h-24 rounded-[28px] liquid-glass-pill flex items-center justify-center text-[#1F4E46] dark:text-[#F2F0EB] shadow-xl"
           >
             <PrivacyCvLogo animated className="w-14 h-14" />
           </motion.div>

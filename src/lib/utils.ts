@@ -1,4 +1,16 @@
-import { CoverLetterData, DesignConfig, Resume, ResumeData, TemplateId } from "../types";
+import { CoverLetterData, DesignConfig, FontPairing, Resume, ResumeData, TemplateId } from "../types";
+
+export const TEMPLATE_DEFAULT_FONTS: Record<TemplateId, FontPairing> = {
+  "ats-pro": "modern",
+  modern: "modern",
+  minimalist: "modern",
+  "portrait-pro": "jakarta",
+  creative: "jakarta",
+  executive: "classic",
+  academic: "classic",
+  editorial: "editorial",
+  "compact-tech": "mono",
+};
 
 export const DEFAULT_SECTION_ORDER: string[] = [
   "experience",
@@ -14,7 +26,7 @@ export const DEFAULT_SECTION_ORDER: string[] = [
 export const DEFAULT_DESIGN_CONFIG: DesignConfig = {
   paperSize: "letter",
   fontPairing: "modern",
-  accentColor: "#1E3A5F",
+  accentColor: "#1F4E46",
   density: "balanced",
   showDeclaration: false,
   declarationText:
@@ -140,6 +152,7 @@ export function normalizeResumeData(data: Partial<ResumeData> | undefined): Resu
       location: data?.personalInfo?.location ?? "",
       website: data?.personalInfo?.website ?? "",
       summary: data?.personalInfo?.summary ?? "",
+      photo: data?.personalInfo?.photo,
     },
     experience: Array.isArray(data?.experience) ? data.experience : [],
     education: Array.isArray(data?.education) ? data.education : [],
@@ -162,6 +175,7 @@ const VALID_TEMPLATES: TemplateId[] = [
   "executive",
   "creative",
   "ats-pro",
+  "portrait-pro",
   "academic",
   "compact-tech",
   "editorial",
@@ -195,4 +209,45 @@ export function slugifyFilename(name: string, fallback = "resume"): string {
     .replace(/[^a-zA-Z0-9_\-\s]/g, "")
     .replace(/\s+/g, "_");
   return clean || fallback;
+}
+
+/**
+ * Center-crops any user-selected image file to a clean 1:1 square JPEG data URL
+ * so Typst portrait templates render uniformly at any resolution.
+ */
+export async function cropImageToSquareDataUrl(
+  file: File,
+  size = 400
+): Promise<string> {
+  if (!file.type.startsWith("image/")) {
+    throw new Error("Please select an image file.");
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Could not load selected image."));
+      el.src = objectUrl;
+    });
+
+    const minDim = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+    const sx = Math.floor(((img.naturalWidth || img.width) - minDim) / 2);
+    const sy = Math.floor(((img.naturalHeight || img.height) - minDim) / 2);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas context unavailable.");
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, size, size);
+    ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+
+    return canvas.toDataURL("image/jpeg", 0.9);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }

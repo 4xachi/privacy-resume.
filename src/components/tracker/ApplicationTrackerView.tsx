@@ -54,7 +54,7 @@ export default function ApplicationTrackerView() {
     <div className="h-full overflow-y-auto p-4 sm:p-6 lg:p-8 pb-28 lg:pb-10 max-w-6xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-          <Briefcase className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+          <Briefcase className="w-6 h-6 text-[#1F4E46] dark:text-[#4D9A89]" />
           Local Application Tracker
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -98,7 +98,7 @@ export default function ApplicationTrackerView() {
         </select>
         <button
           type="submit"
-          className="py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-blue-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+          className="py-2.5 px-4 rounded-xl bg-[#1F4E46] dark:bg-[#4D9A89] dark:text-[#111110] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-4 h-4" /> Track Role
         </button>

@@ -140,7 +140,7 @@ export default function PrivacySettingsView() {
           <button
             onClick={handleSaveAndValidate}
             disabled={isValidating}
-            className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-blue-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-4 py-2.5 rounded-xl bg-[#1F4E46] dark:bg-[#4D9A89] dark:text-[#111110] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             {isValidating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             {isValidating ? "Validating..." : "Verify & Save"}

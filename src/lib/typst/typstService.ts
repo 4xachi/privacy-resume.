@@ -3,6 +3,23 @@ type PendingJob = {
   reject: (err: Error) => void;
 };
 
+export function dataUrlToBytes(dataUrl?: string | null): Uint8Array | null {
+  if (!dataUrl || !dataUrl.startsWith("data:image/")) return null;
+  const commaIdx = dataUrl.indexOf(",");
+  if (commaIdx === -1) return null;
+  try {
+    const base64 = dataUrl.slice(commaIdx + 1);
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+  } catch {
+    return null;
+  }
+}
+
 class TypstService {
   private worker: Worker | null = null;
   private nextId = 1;
@@ -37,32 +54,37 @@ class TypstService {
     return this.worker;
   }
 
-  async compileToSvg(mainContent: string): Promise<string | null> {
+  async compileToSvg(mainContent: string, photoDataUrl?: string): Promise<string | null> {
     const id = this.nextId++;
     this.latestSvgRequestId = id;
+    const photoBytes = dataUrlToBytes(photoDataUrl);
 
     const svg = await new Promise<string>((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
-      this.getWorker().postMessage({ id, type: "svg", mainContent });
+      this.getWorker().postMessage({ id, type: "svg", mainContent, photoBytes });
     });
 
-    // Discard stale out-of-order renders
     if (id !== this.latestSvgRequestId) {
       return null;
     }
     return svg;
   }
 
-  async compileToPdf(mainContent: string): Promise<Uint8Array> {
+  async compileToPdf(mainContent: string, photoDataUrl?: string): Promise<Uint8Array> {
     const id = this.nextId++;
+    const photoBytes = dataUrlToBytes(photoDataUrl);
     return new Promise<Uint8Array>((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
-      this.getWorker().postMessage({ id, type: "pdf", mainContent });
+      this.getWorker().postMessage({ id, type: "pdf", mainContent, photoBytes });
     });
   }
 
-  async exportPdfDirect(mainContent: string, filename: string): Promise<void> {
-    const pdfBytes = await this.compileToPdf(mainContent);
+  async exportPdfDirect(
+    mainContent: string,
+    filename: string,
+    photoDataUrl?: string
+  ): Promise<void> {
+    const pdfBytes = await this.compileToPdf(mainContent, photoDataUrl);
     const blob = new Blob([pdfBytes], { type: "application/pdf" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

@@ -122,12 +122,18 @@ export default function App() {
     try {
       await flushAutosave();
       const latest = useAppStore.getState().currentResume || currentResume;
+      const photo = latest.resumeData.personalInfo.photo;
       const typ = buildResumeTypst(
         latest.resumeData,
         latest.template,
-        latest.design || DEFAULT_DESIGN_CONFIG
+        latest.design || DEFAULT_DESIGN_CONFIG,
+        Boolean(photo)
       );
-      await typstService.exportPdfDirect(typ, `${slugifyFilename(latest.name)}.pdf`);
+      await typstService.exportPdfDirect(
+        typ,
+        `${slugifyFilename(latest.name)}.pdf`,
+        photo
+      );
       addToast("PDF downloaded directly (ATS vector format).", "success");
     } catch (err: any) {
       addToast(err?.message || "PDF export failed.", "error");

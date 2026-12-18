@@ -1,27 +1,26 @@
 /*
  * Apple Liquid Glass — 3-Tier Progressive Enhancement
- * Strictly applied to static floating chrome (rails, bottom nav, floating pills, sheets)
- * to preserve 60fps performance across desktop and mobile.
+ * Warm Alabaster (Light) & Warm Obsidian (Dark) floating chrome.
  */
 
 :root {
-  --lg-bg: rgba(255, 255, 255, 0.72);
-  --lg-bg-strong: rgba(255, 255, 255, 0.86);
-  --lg-border: rgba(255, 255, 255, 0.65);
-  --lg-outer-border: rgba(15, 23, 42, 0.08);
-  --lg-specular-top: rgba(255, 255, 255, 0.92);
-  --lg-specular-bottom: rgba(15, 23, 42, 0.06);
-  --lg-shadow: 0 12px 36px -8px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --lg-bg: rgba(253, 252, 250, 0.74);
+  --lg-bg-strong: rgba(253, 252, 250, 0.88);
+  --lg-border: rgba(255, 255, 255, 0.72);
+  --lg-outer-border: rgba(26, 25, 23, 0.08);
+  --lg-specular-top: rgba(255, 255, 255, 0.94);
+  --lg-specular-bottom: rgba(26, 25, 23, 0.05);
+  --lg-shadow: 0 12px 36px -8px rgba(26, 25, 23, 0.13), 0 2px 6px rgba(26, 25, 23, 0.04);
 }
 
 .dark {
-  --lg-bg: rgba(19, 25, 36, 0.72);
-  --lg-bg-strong: rgba(19, 25, 36, 0.88);
-  --lg-border: rgba(255, 255, 255, 0.16);
-  --lg-outer-border: rgba(255, 255, 255, 0.08);
-  --lg-specular-top: rgba(255, 255, 255, 0.22);
-  --lg-specular-bottom: rgba(0, 0, 0, 0.45);
-  --lg-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --lg-bg: rgba(25, 24, 22, 0.74);
+  --lg-bg-strong: rgba(25, 24, 22, 0.9);
+  --lg-border: rgba(242, 240, 235, 0.15);
+  --lg-outer-border: rgba(242, 240, 235, 0.08);
+  --lg-specular-top: rgba(255, 255, 255, 0.18);
+  --lg-specular-bottom: rgba(0, 0, 0, 0.5);
+  --lg-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 .liquid-glass {
@@ -48,7 +47,6 @@
   transform: translateZ(0);
 }
 
-/* Tier 1 Chromium optical refraction on static floating pills */
 @supports (backdrop-filter: blur(1px) url(#liquid-glass-refract)) {
   .liquid-glass-refract {
     backdrop-filter: blur(16px) saturate(185%) url(#liquid-glass-refract);
@@ -61,7 +59,7 @@
   -webkit-backdrop-filter: blur(26px) saturate(180%);
   border-top: 1px solid var(--lg-border);
   box-shadow:
-    0 -16px 48px rgba(15, 23, 42, 0.18),
+    0 -16px 48px rgba(26, 25, 23, 0.18),
     inset 0 1px 0 var(--lg-specular-top);
 }
 

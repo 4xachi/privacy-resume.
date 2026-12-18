@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   Award,
   BadgeCheck,
   Briefcase,
+  Camera,
   Code,
   FolderGit,
   Globe2,
@@ -16,7 +17,7 @@ import {
   User,
 } from "lucide-react";
 import { useAppStore } from "../../lib/store";
-import { generateId } from "../../lib/utils";
+import { cropImageToSquareDataUrl, generateId } from "../../lib/utils";
 import { auditBullets } from "../../lib/atsEngine";
 import { rewriteBullets } from "../../lib/gemini";
 
@@ -54,9 +55,26 @@ export default function ResumeEditor() {
 
   const [rewritingId, setRewritingId] = useState<string | null>(null);
   const [skillDrafts, setSkillDrafts] = useState<Record<string, string>>({});
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
   // Hook-safe early return AFTER all hooks
   if (!currentResume) return null;
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const squareDataUrl = await cropImageToSquareDataUrl(file, 400);
+      updateResumeData((prev) => ({
+        ...prev,
+        personalInfo: { ...prev.personalInfo, photo: squareDataUrl },
+      }));
+      addToast("1:1 portrait photo uploaded.", "success");
+    } catch (err: any) {
+      addToast(err?.message || "Failed to load image.", "error");
+    }
+  };
 
   const data = currentResume.resumeData;
   const bulletAudit = auditBullets(data);
@@ -135,8 +153,8 @@ export default function ResumeEditor() {
               onClick={() => setActiveEditorTab(sec.id)}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer min-h-[38px] ${
                 active
-                  ? "bg-slate-900 text-white dark:bg-blue-600 shadow-xs"
-                  : "bg-slate-100/80 dark:bg-white/6 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-white/12"
+                  ? "bg-[#1F4E46] text-white dark:bg-[#4D9A89] dark:text-[#111110] shadow-xs"
+                  : "bg-stone-100/80 dark:bg-white/6 text-stone-600 dark:text-stone-300 hover:bg-stone-200/80 dark:hover:bg-white/12"
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -150,6 +168,60 @@ export default function ResumeEditor() {
       <div className="flex-1 overflow-y-auto p-4 sm:p-5 pb-28 lg:pb-8 space-y-5">
         {activeEditorTab === "personal" && (
           <div className="space-y-4">
+            {/* Image-Only 1:1 Portrait Uploader */}
+            <div className="p-3.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50/70 dark:bg-stone-900/50 flex items-center gap-3.5">
+              <div className="w-14 h-14 rounded-2xl overflow-hidden bg-stone-200 dark:bg-stone-800 shrink-0 flex items-center justify-center border border-stone-300/70 dark:border-white/10">
+                {data.personalInfo.photo ? (
+                  <img
+                    src={data.personalInfo.photo}
+                    alt="Portrait preview"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <Camera className="w-6 h-6 text-stone-400" />
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-xs font-bold text-stone-900 dark:text-stone-100">
+                  Profile Photo (1:1 Square)
+                </div>
+                <div className="text-[11px] text-stone-500 dark:text-stone-400">
+                  Auto-cropped 1:1 for Portrait 1:1 & Creative Rail templates.
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => photoInputRef.current?.click()}
+                  className="px-3 py-2 rounded-xl bg-[#1F4E46] dark:bg-[#4D9A89] dark:text-[#111110] text-white text-xs font-bold cursor-pointer"
+                >
+                  {data.personalInfo.photo ? "Change" : "Upload Photo"}
+                </button>
+                {data.personalInfo.photo && (
+                  <button
+                    type="button"
+                    aria-label="Remove photo"
+                    onClick={() =>
+                      updateResumeData((p) => ({
+                        ...p,
+                        personalInfo: { ...p.personalInfo, photo: undefined },
+                      }))
+                    }
+                    className="p-2 rounded-xl text-stone-400 hover:text-red-600 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handlePhotoUpload}
+              />
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label className={labelClass}>Full Name</label>

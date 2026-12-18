@@ -6,6 +6,7 @@ export interface PersonalInfo {
   location: string;
   website: string;
   summary: string;
+  photo?: string;
 }
 
 export interface ExperienceItem {
@@ -93,7 +94,7 @@ export interface ResumeData {
 }
 
 export type PaperSize = "a4" | "letter";
-export type FontPairing = "modern" | "editorial" | "classic" | "mono";
+export type FontPairing = "modern" | "jakarta" | "editorial" | "classic" | "mono";
 export type DensityMode = "compact" | "balanced" | "spacious";
 export type TemplateId =
   | "modern"
@@ -101,6 +102,7 @@ export type TemplateId =
   | "executive"
   | "creative"
   | "ats-pro"
+  | "portrait-pro"
   | "academic"
   | "compact-tech"
   | "editorial";

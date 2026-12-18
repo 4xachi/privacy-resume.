@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildCoverLetterTypst, buildResumeTypst } from "../typst/templates";
 import { createSampleResumeData } from "../store";
 import { createDefaultCoverLetter } from "../utils";
-import { TemplateId } from "../../types";
+import { FontPairing, TemplateId } from "../../types";
 
 const ALL_TEMPLATES: TemplateId[] = [
   "modern",
@@ -10,24 +10,59 @@ const ALL_TEMPLATES: TemplateId[] = [
   "executive",
   "creative",
   "ats-pro",
+  "portrait-pro",
   "academic",
   "compact-tech",
   "editorial",
 ];
 
 describe("Typst template generator", () => {
-  it("generates valid Typst code for all 8 templates", () => {
+  it("generates valid Typst code for all 9 templates", () => {
     const sample = createSampleResumeData();
     for (const tpl of ALL_TEMPLATES) {
-      const code = buildResumeTypst(sample, tpl, {
-        paperSize: "a4",
-        accentColor: "#2563EB",
-        density: "balanced",
-      });
+      const code = buildResumeTypst(
+        sample,
+        tpl,
+        { paperSize: "a4", accentColor: "#1F4E46", density: "balanced" },
+        tpl === "portrait-pro"
+      );
       expect(code).toContain('paper: "a4"');
       expect(code).toContain("json.decode(");
       expect(code).toContain("Alex Rivera");
     }
+  });
+
+  it("keeps ats-pro strictly single-column with zero images or multi-column grids", () => {
+    const sample = createSampleResumeData();
+    const code = buildResumeTypst(sample, "ats-pro", {}, true);
+    expect(code).not.toContain("#image(");
+    expect(code).not.toContain("#grid(");
+    expect(code).toContain("Professional Summary");
+  });
+
+  it("renders 1:1 photo in portrait-pro when hasPhoto is true", () => {
+    const sample = createSampleResumeData();
+    const withPhoto = buildResumeTypst(sample, "portrait-pro", {}, true);
+    expect(withPhoto).toContain("#let has_photo = true");
+    expect(withPhoto).toContain('#image("/avatar.jpg"');
+
+    const withoutPhoto = buildResumeTypst(sample, "portrait-pro", {}, false);
+    expect(withoutPhoto).toContain("#let has_photo = false");
+  });
+
+  it("emits exact loaded font family names for all 5 font pairings", () => {
+    const sample = createSampleResumeData();
+    const expected: Record<FontPairing, string> = {
+      modern: '"Inter"',
+      jakarta: '"Plus Jakarta Sans"',
+      editorial: '"Lora"',
+      classic: '"Lora"',
+      mono: '"JetBrains Mono"',
+    };
+    (Object.keys(expected) as FontPairing[]).forEach((pairing) => {
+      const code = buildResumeTypst(sample, "modern", { fontPairing: pairing });
+      expect(code).toContain(expected[pairing]);
+    });
   });
 
   it("safely JSON-encodes special Typst characters (C#, $100k, @, _, <script>, quotes)", () => {
@@ -37,7 +72,6 @@ describe("Typst template generator", () => {
       '• Built C# & ASP.NET API saving $100k/yr_net [2024] *fast* @scale';
 
     const code = buildResumeTypst(sample, "modern");
-    // Data is embedded inside json.decode("...") so Typst never parses raw user markup
     expect(code).toContain('#let data = json.decode("');
     expect(code).toContain('\\\\\\"O\'Connor\\\\\\"');
     expect(code).toContain("$100k/yr_net");

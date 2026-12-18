@@ -73,8 +73,8 @@ export default function DesktopRail({
                 aria-current={active ? "page" : undefined}
                 className={`group flex flex-col items-center justify-center w-full py-2.5 px-1 rounded-2xl text-[10px] font-semibold transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
                   active
-                    ? "bg-slate-900 text-white dark:bg-blue-500 dark:text-white shadow-md"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/10"
+                    ? "bg-[#1F4E46] text-white dark:bg-[#4D9A89] dark:text-[#111110] shadow-md"
+                    : "text-stone-600 dark:text-stone-300 hover:bg-stone-900/5 dark:hover:bg-white/10"
                 }`}
               >
                 <Icon className="w-5 h-5 mb-1 transition-transform group-hover:scale-105" />

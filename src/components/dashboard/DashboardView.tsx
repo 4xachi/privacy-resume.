@@ -153,7 +153,7 @@ export default function DashboardView({
     <div className="h-full overflow-y-auto p-4 sm:p-6 lg:p-8 pb-28 lg:pb-10 max-w-6xl mx-auto space-y-6">
       {/* Mobile Brand Header */}
       <div className="flex lg:hidden items-center gap-2.5">
-        <div className="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 flex items-center justify-center text-[#082F5E] dark:text-white shadow-2xs">
+        <div className="w-9 h-9 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-white/10 flex items-center justify-center text-[#1F4E46] dark:text-[#F2F0EB] shadow-2xs">
           <PrivacyCvLogo className="w-6 h-6" />
         </div>
         <span className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
@@ -178,7 +178,7 @@ export default function DashboardView({
               await createResume("Untitled Resume", false);
               onOpenStudio();
             }}
-            className="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer min-h-[42px]"
+            className="px-4 py-2.5 rounded-2xl bg-[#1F4E46] hover:bg-[#183F38] dark:bg-[#4D9A89] dark:hover:bg-[#3E8475] dark:text-[#111110] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer min-h-[42px]"
           >
             <Plus className="w-4 h-4" /> New Blank
           </button>
@@ -198,7 +198,7 @@ export default function DashboardView({
             disabled={isParsing}
             className="px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-white/15 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer min-h-[42px]"
           >
-            <UploadCloud className="w-4 h-4 text-blue-600" />
+            <UploadCloud className="w-4 h-4 text-[#1F4E46] dark:text-[#4D9A89]" />
             {isParsing ? parseProgress || "Importing..." : "Import PDF/DOCX"}
           </button>
           <input
@@ -219,10 +219,10 @@ export default function DashboardView({
           return (
             <div
               key={res.id}
-              className={`rounded-3xl p-5 border transition-all flex flex-col justify-between gap-4 bg-white dark:bg-slate-900/80 ${
+              className={`rounded-3xl p-5 border transition-all flex flex-col justify-between gap-4 bg-white dark:bg-stone-900/80 ${
                 isActive
-                  ? "border-blue-500 ring-2 ring-blue-500/15 shadow-md"
-                  : "border-slate-200/90 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-xs"
+                  ? "border-[#1F4E46] dark:border-[#4D9A89] ring-2 ring-[#1F4E46]/15 dark:ring-[#4D9A89]/15 shadow-md"
+                  : "border-stone-200/90 dark:border-white/10 hover:border-stone-300 dark:hover:border-white/20 shadow-xs"
               }`}
             >
               <div className="space-y-2.5">
@@ -301,7 +301,7 @@ export default function DashboardView({
                     await selectResume(res.id);
                     onOpenStudio();
                   }}
-                  className="flex-1 py-2 px-3 rounded-xl bg-slate-900 dark:bg-blue-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer min-h-[38px]"
+                  className="flex-1 py-2 px-3 rounded-xl bg-[#1F4E46] dark:bg-[#4D9A89] dark:text-[#111110] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer min-h-[38px]"
                 >
                   <FileText className="w-3.5 h-3.5" /> Open Studio
                 </button>

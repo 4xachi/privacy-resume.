@@ -27,10 +27,23 @@ function preparePayload(raw: ResumeData) {
   const data = normalizeResumeData(raw);
   const websiteHref = sanitizeUrl(data.personalInfo.website);
   const emailHref = data.personalInfo.email ? `mailto:${data.personalInfo.email.trim()}` : "";
+  const initials = (data.personalInfo.fullName || "CV")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || "")
+    .join("");
 
   return {
     personalInfo: {
-      ...data.personalInfo,
+      fullName: data.personalInfo.fullName,
+      title: data.personalInfo.title,
+      email: data.personalInfo.email,
+      phone: data.personalInfo.phone,
+      location: data.personalInfo.location,
+      website: data.personalInfo.website,
+      summary: data.personalInfo.summary,
+      initials: initials || "CV",
       websiteHref: websiteHref || "",
       websiteDisplay: data.personalInfo.website
         ? data.personalInfo.website.replace(/^https?:\/\//i, "")
@@ -84,26 +97,31 @@ function preparePayload(raw: ResumeData) {
 
 function getTypographyConfig(pairing: DesignConfig["fontPairing"]) {
   switch (pairing) {
+    case "jakarta":
+      return {
+        headingFont: '("Plus Jakarta Sans", "Inter")',
+        bodyFont: '("Plus Jakarta Sans", "Inter")',
+      };
     case "editorial":
       return {
-        headingFont: '("Linux Libertine", "Georgia", "Liberation Serif", "DejaVu Serif")',
-        bodyFont: '("Inter", "Liberation Sans", "DejaVu Sans", "Arial")',
+        headingFont: '("Lora", "Georgia")',
+        bodyFont: '("Inter", "Plus Jakarta Sans")',
       };
     case "classic":
       return {
-        headingFont: '("Linux Libertine", "Georgia", "Liberation Serif", "DejaVu Serif")',
-        bodyFont: '("Linux Libertine", "Georgia", "Liberation Serif", "DejaVu Serif")',
+        headingFont: '("Lora", "Georgia")',
+        bodyFont: '("Lora", "Georgia")',
       };
     case "mono":
       return {
-        headingFont: '("DejaVu Sans Mono", "Liberation Mono", "Inter")',
-        bodyFont: '("Inter", "Liberation Sans", "DejaVu Sans", "Arial")',
+        headingFont: '("JetBrains Mono", "Inter")',
+        bodyFont: '("Inter", "Plus Jakarta Sans")',
       };
     case "modern":
     default:
       return {
-        headingFont: '("Inter", "Liberation Sans", "DejaVu Sans", "Arial")',
-        bodyFont: '("Inter", "Liberation Sans", "DejaVu Sans", "Arial")',
+        headingFont: '("Inter", "Plus Jakarta Sans")',
+        bodyFont: '("Inter", "Plus Jakarta Sans")',
       };
   }
 }
@@ -111,24 +129,25 @@ function getTypographyConfig(pairing: DesignConfig["fontPairing"]) {
 function getDensityConfig(density: DesignConfig["density"]) {
   switch (density) {
     case "compact":
-      return { margin: "0.48in", baseSize: "9.2pt", sectionGap: "8pt", itemGap: "5pt", leading: "0.52em" };
+      return { margin: "0.46in", baseSize: "9.1pt", sectionGap: "8pt", itemGap: "5pt", leading: "0.52em" };
     case "spacious":
-      return { margin: "0.72in", baseSize: "10.2pt", sectionGap: "14pt", itemGap: "9pt", leading: "0.68em" };
+      return { margin: "0.7in", baseSize: "10.1pt", sectionGap: "14pt", itemGap: "9pt", leading: "0.68em" };
     case "balanced":
     default:
-      return { margin: "0.58in", baseSize: "9.7pt", sectionGap: "11pt", itemGap: "7pt", leading: "0.6em" };
+      return { margin: "0.58in", baseSize: "9.6pt", sectionGap: "11pt", itemGap: "7pt", leading: "0.6em" };
   }
 }
 
 function safeHexColor(hex: string | undefined): string {
   if (hex && /^#[0-9A-Fa-f]{6}$/.test(hex)) return hex;
-  return "#1E3A5F";
+  return "#1F4E46";
 }
 
 export function buildResumeTypst(
   rawData: ResumeData,
   template: TemplateId | string = "modern",
-  rawDesign?: Partial<DesignConfig>
+  rawDesign?: Partial<DesignConfig>,
+  hasPhoto = false
 ): string {
   const design: DesignConfig = { ...DEFAULT_DESIGN_CONFIG, ...(rawDesign || {}) };
   const payload = preparePayload(rawData);
@@ -139,14 +158,144 @@ export function buildResumeTypst(
   const typo = getTypographyConfig(design.fontPairing);
   const dens = getDensityConfig(design.density);
 
-  // Common Typst helper library shared across all 8 templates
+  // Strict single-column ATS Pro template: zero grids/tables/boxes/photos so every ATS parser reads 100% linearly
+  if (template === "ats-pro") {
+    return `
+#let data = json.decode("${jsonEscaped}")
+#let ink = rgb("#111827")
+#let muted = rgb("#374151")
+#let rule_col = rgb("#9CA3AF")
+#let show_decl = ${design.showDeclaration ? "true" : "false"}
+#let decl_text = "${declEscaped}"
+
+#set page(paper: "${paper}", margin: (x: ${dens.margin}, y: ${dens.margin}), numbering: none)
+#set text(font: ${typo.bodyFont}, size: ${dens.baseSize}, fill: ink)
+#set par(leading: ${dens.leading}, justify: false)
+
+#let ats_heading(title) = {
+  block(sticky: true, above: ${dens.sectionGap}, below: 4pt)[
+    #text(font: ${typo.headingFont}, size: 10pt, weight: "bold", fill: ink, tracking: 0.04em)[#upper(title)]
+    #v(-5pt)
+    #line(length: 100%, stroke: 0.75pt + ink)
+  ]
+}
+
+#let ats_bullets(items) = {
+  if items.len() > 0 {
+    v(2pt)
+    for b in items [
+      - #b
+    ]
+  }
+}
+
+#text(font: ${typo.headingFont}, size: 19pt, weight: "bold", fill: ink)[#data.personalInfo.fullName]
+#if data.personalInfo.title != "" [
+  #linebreak()
+  #text(size: 10.5pt, weight: "medium", fill: muted)[#data.personalInfo.title]
+]
+#v(3pt)
+#text(size: 9pt, fill: muted)[
+  #{
+    let parts = ()
+    if data.personalInfo.email != "" { parts.push(data.personalInfo.email) }
+    if data.personalInfo.phone != "" { parts.push(data.personalInfo.phone) }
+    if data.personalInfo.location != "" { parts.push(data.personalInfo.location) }
+    if data.personalInfo.websiteDisplay != "" { parts.push(data.personalInfo.websiteDisplay) }
+    parts.join(" | ")
+  }
+]
+
+#if data.personalInfo.summary != "" [
+  #ats_heading("Professional Summary")
+  #data.personalInfo.summary
+]
+
+#let render_ats_section(sec_id) = {
+  if sec_id == "experience" and data.experience.len() > 0 {
+    ats_heading("Work Experience")
+    for item in data.experience [
+      #block(breakable: false, below: ${dens.itemGap})[
+        *#item.position* #h(1fr) #text(size: 9pt, fill: muted)[#item.dateRange]
+        #linebreak()
+        #text(weight: "medium")[#item.company] #if item.location != "" [ — #text(fill: muted)[#item.location]]
+        #ats_bullets(item.bullets)
+      ]
+    ]
+  } else if sec_id == "skills" and data.skills.len() > 0 {
+    ats_heading("Skills")
+    for grp in data.skills [
+      #if grp.skills.len() > 0 [
+        #block(breakable: false, below: 3pt)[*#grp.category:* #grp.skills.join(", ")]
+      ]
+    ]
+  } else if sec_id == "education" and data.education.len() > 0 {
+    ats_heading("Education")
+    for item in data.education [
+      #block(breakable: false, below: ${dens.itemGap})[
+        *#item.school* #h(1fr) #text(size: 9pt, fill: muted)[#item.dateRange]
+        #linebreak()
+        #item.degreeLine #if item.gpa != "" [ | GPA: #item.gpa] #if item.location != "" [ | #item.location]
+      ]
+    ]
+  } else if sec_id == "projects" and data.projects.len() > 0 {
+    ats_heading("Projects")
+    for item in data.projects [
+      #block(breakable: false, below: ${dens.itemGap})[
+        *#item.name* #if item.role != "" [ (#item.role)] #h(1fr) #text(size: 9pt, fill: muted)[#item.dateRange]
+        #ats_bullets(item.bullets)
+      ]
+    ]
+  } else if sec_id == "certifications" and data.certifications.len() > 0 {
+    ats_heading("Certifications")
+    for cert in data.certifications [
+      #block(breakable: false, below: 3pt)[
+        *#cert.name* #if cert.issuer != "" [ — #cert.issuer] #h(1fr) #text(size: 9pt, fill: muted)[#cert.dateFormatted]
+      ]
+    ]
+  } else if sec_id == "awards" and data.awards.len() > 0 {
+    ats_heading("Awards & Honors")
+    for aw in data.awards [
+      #block(breakable: false, below: 3pt)[
+        *#aw.title* #if aw.issuer != "" [ — #aw.issuer] #h(1fr) #text(size: 9pt, fill: muted)[#aw.dateFormatted]
+        #if aw.description != "" [ #linebreak() #text(fill: muted)[#aw.description] ]
+      ]
+    ]
+  } else if sec_id == "languages" and data.languages.len() > 0 {
+    ats_heading("Languages")
+    let items = data.languages.map(l => if l.proficiency != "" { l.language + " (" + l.proficiency + ")" } else { l.language })
+    [#items.join(", ")]
+  } else if sec_id == "volunteer" and data.volunteer.len() > 0 {
+    ats_heading("Volunteer Experience")
+    for vol in data.volunteer [
+      #block(breakable: false, below: ${dens.itemGap})[
+        *#vol.role* — #vol.organization #h(1fr) #text(size: 9pt, fill: muted)[#vol.dateRange]
+        #ats_bullets(vol.bullets)
+      ]
+    ]
+  }
+}
+
+#for sec in data.sectionOrder { render_ats_section(sec) }
+
+#if show_decl and decl_text != "" [
+  #v(12pt)
+  #line(length: 100%, stroke: 0.5pt + rule_col)
+  #v(4pt)
+  #text(size: 8.5pt, style: "italic", fill: muted)[#decl_text]
+]
+`;
+  }
+
+  // Shared helper library for styled templates
   const prelude = `
 #let data = json.decode("${jsonEscaped}")
 #let accent = rgb("${accent}")
-#let ink = rgb("#0F172A")
-#let muted = rgb("#475569")
-#let line_col = rgb("#CBD5E1")
-#let soft_bg = rgb("#F1F5F9")
+#let ink = rgb("#1A1917")
+#let muted = rgb("#57534E")
+#let line_col = rgb("#D6D3CD")
+#let soft_bg = rgb("#F5F3EE")
+#let has_photo = ${hasPhoto ? "true" : "false"}
 #let show_decl = ${design.showDeclaration ? "true" : "false"}
 #let decl_text = "${declEscaped}"
 
@@ -160,12 +309,12 @@ export function buildResumeTypst(
 
 #let render_bullets(items) = {
   if items.len() > 0 {
-    v(2pt)
+    v(2.5pt)
     for b in items [
       #grid(
         columns: (8pt, 1fr),
         column-gutter: 4pt,
-        [#text(fill: accent)[•]],
+        [#text(fill: accent, weight: "bold")[•]],
         [#b],
       )
       #v(1.5pt)
@@ -176,15 +325,15 @@ export function buildResumeTypst(
 #let section_heading_bar(title) = {
   block(sticky: true, above: ${dens.sectionGap}, below: 5pt)[
     #text(font: ${typo.headingFont}, size: 8.5pt, weight: "bold", fill: accent, tracking: 0.08em)[#upper(title)]
-    #v(-5pt)
-    #line(length: 100%, stroke: 0.8pt + line_col)
+    #v(-4.5pt)
+    #line(length: 100%, stroke: 0.75pt + line_col)
   ]
 }
 
 #let section_heading_pill(title) = {
   block(sticky: true, above: ${dens.sectionGap}, below: 5pt)[
     #box(fill: accent, inset: (x: 6pt, y: 2.5pt), radius: 2pt)[
-      #text(font: ${typo.headingFont}, size: 8pt, weight: "bold", fill: white, tracking: 0.07em)[#upper(title)]
+      #text(font: ${typo.headingFont}, size: 7.8pt, weight: "bold", fill: white, tracking: 0.07em)[#upper(title)]
     ]
   ]
 }
@@ -357,7 +506,21 @@ export function buildResumeTypst(
       parts.push(data.personalInfo.websiteDisplay)
     }
   }
-  text(size: 8.8pt, fill: muted)[#parts.join("  •  ")]
+  text(size: 8.7pt, fill: muted)[#parts.join("  •  ")]
+}
+
+#let render_portrait(sz) = {
+  if has_photo [
+    #box(width: sz, height: sz, radius: 6pt, clip: true, stroke: 1.5pt + accent)[
+      #image("/avatar.jpg", width: sz, height: sz, fit: "cover")
+    ]
+  ] else [
+    #box(width: sz, height: sz, radius: 6pt, fill: soft_bg, stroke: 1pt + line_col)[
+      #align(center + horizon)[
+        #text(font: ${typo.headingFont}, size: 18pt, weight: "bold", fill: accent)[#data.personalInfo.initials]
+      ]
+    ]
+  ]
 }
 
 #let render_declaration() = {
@@ -371,13 +534,49 @@ export function buildResumeTypst(
 `;
 
   switch (template) {
+    case "portrait-pro":
+      return `${prelude}
+#grid(
+  columns: (auto, 1fr),
+  column-gutter: 14pt,
+  align: horizon,
+  [#render_portrait(72pt)],
+  [
+    #text(font: ${typo.headingFont}, size: 22pt, weight: "bold", fill: ink)[#data.personalInfo.fullName]
+    #if data.personalInfo.title != "" [
+      #linebreak()
+      #text(size: 11pt, weight: "medium", fill: accent)[#data.personalInfo.title]
+    ]
+    #v(4pt)
+    #contact_line()
+  ],
+)
+#v(6pt)
+#line(length: 100%, stroke: 1.5pt + accent)
+#if data.personalInfo.summary != "" [
+  #v(6pt)
+  #text(fill: muted)[#data.personalInfo.summary]
+]
+#let side_ids = ("skills", "education", "certifications", "languages")
+#let main_secs = data.sectionOrder.filter(s => not side_ids.contains(s))
+#let side_secs = data.sectionOrder.filter(s => side_ids.contains(s))
+#v(4pt)
+#grid(
+  columns: (2.05fr, 1fr),
+  column-gutter: 16pt,
+  [ #for sec in main_secs { render_section(sec, section_heading_bar) } ],
+  [ #for sec in side_secs { render_section(sec, section_heading_bar) } ],
+)
+#render_declaration()
+`;
+
     case "minimalist":
       return `${prelude}
 #align(left)[
   #text(font: ${typo.headingFont}, size: 22pt, weight: "bold", fill: ink)[#data.personalInfo.fullName]
   #if data.personalInfo.title != "" [
     #linebreak()
-    #text(size: 11pt, fill: muted)[#data.personalInfo.title]
+    #text(size: 10.5pt, fill: muted)[#data.personalInfo.title]
   ]
   #v(4pt)
   #contact_line()
@@ -386,16 +585,84 @@ export function buildResumeTypst(
 #line(length: 100%, stroke: 0.6pt + line_col)
 #if data.personalInfo.summary != "" [
   #v(6pt)
-  #text(fill: muted)[#data.personalInfo.summary]
+  #grid(
+    columns: (22%, 1fr),
+    column-gutter: 12pt,
+    [#text(font: ${typo.headingFont}, size: 8pt, weight: "bold", fill: accent, tracking: 0.08em)[PROFILE]],
+    [#text(fill: muted)[#data.personalInfo.summary]],
+  )
 ]
-#for sec in data.sectionOrder { render_section(sec, section_heading_bar) }
+#let swiss_row(label, body) = {
+  v(${dens.sectionGap})
+  grid(
+    columns: (22%, 1fr),
+    column-gutter: 12pt,
+    [#text(font: ${typo.headingFont}, size: 8pt, weight: "bold", fill: accent, tracking: 0.08em)[#upper(label)]],
+    [#body],
+  )
+}
+#for sec in data.sectionOrder {
+  if sec == "experience" and data.experience.len() > 0 {
+    swiss_row("Experience", [
+      #for item in data.experience [
+        #block(breakable: false, below: ${dens.itemGap})[
+          #grid(columns: (1fr, auto), [*#item.position* — #text(fill: muted)[#item.company]], [#text(size: 8.5pt, fill: muted)[#item.dateRange]])
+          #render_bullets(item.bullets)
+        ]
+      ]
+    ])
+  } else if sec == "education" and data.education.len() > 0 {
+    swiss_row("Education", [
+      #for item in data.education [
+        #block(breakable: false, below: ${dens.itemGap})[
+          #grid(columns: (1fr, auto), [*#item.school* — #text(fill: muted)[#item.degreeLine]], [#text(size: 8.5pt, fill: muted)[#item.dateRange]])
+        ]
+      ]
+    ])
+  } else if sec == "skills" and data.skills.len() > 0 {
+    swiss_row("Skills", [
+      #for grp in data.skills [
+        #if grp.skills.len() > 0 [ #block(below: 3pt)[*#grp.category:* #grp.skills.join(", ")] ]
+      ]
+    ])
+  } else if sec == "projects" and data.projects.len() > 0 {
+    swiss_row("Projects", [
+      #for item in data.projects [
+        #block(breakable: false, below: ${dens.itemGap})[
+          *#item.name* #if item.role != "" [ · #text(fill: muted)[#item.role]]
+          #render_bullets(item.bullets)
+        ]
+      ]
+    ])
+  } else if sec == "certifications" and data.certifications.len() > 0 {
+    swiss_row("Certs", [
+      #for cert in data.certifications [ #block(below: 2.5pt)[*#cert.name* — #text(fill: muted)[#cert.issuer (#cert.dateFormatted)]] ]
+    ])
+  } else if sec == "awards" and data.awards.len() > 0 {
+    swiss_row("Awards", [
+      #for aw in data.awards [ #block(below: 2.5pt)[*#aw.title* — #text(fill: muted)[#aw.issuer (#aw.dateFormatted)]] ]
+    ])
+  } else if sec == "languages" and data.languages.len() > 0 {
+    let items = data.languages.map(l => if l.proficiency != "" { l.language + " (" + l.proficiency + ")" } else { l.language })
+    swiss_row("Languages", [#items.join("  •  ")])
+  } else if sec == "volunteer" and data.volunteer.len() > 0 {
+    swiss_row("Volunteer", [
+      #for vol in data.volunteer [
+        #block(breakable: false, below: ${dens.itemGap})[
+          *#vol.role* — #vol.organization (#vol.dateRange)
+          #render_bullets(vol.bullets)
+        ]
+      ]
+    ])
+  }
+}
 #render_declaration()
 `;
 
     case "executive":
       return `${prelude}
 #align(center)[
-  #text(font: ${typo.headingFont}, size: 21pt, weight: "bold", fill: ink, tracking: 0.04em)[#upper(data.personalInfo.fullName)]
+  #text(font: ${typo.headingFont}, size: 22pt, weight: "bold", fill: ink, tracking: 0.05em)[#upper(data.personalInfo.fullName)]
   #if data.personalInfo.title != "" [
     #linebreak()
     #text(size: 10.5pt, fill: accent, weight: "medium")[#data.personalInfo.title]
@@ -405,9 +672,11 @@ export function buildResumeTypst(
 ]
 #v(5pt)
 #line(length: 100%, stroke: 1.5pt + accent)
+#v(-3pt)
+#line(length: 100%, stroke: 0.5pt + accent)
 #if data.personalInfo.summary != "" [
   #v(6pt)
-  #block(inset: (x: 6pt))[#text(style: "italic", fill: ink)[#data.personalInfo.summary]]
+  #block(inset: (x: 8pt))[#text(style: "italic", fill: ink)[#data.personalInfo.summary]]
 ]
 #for sec in data.sectionOrder { render_section(sec, section_heading_rule) }
 #render_declaration()
@@ -415,52 +684,41 @@ export function buildResumeTypst(
 
     case "creative":
       return `${prelude}
-#box(width: 100%, fill: soft_bg, inset: 14pt, radius: 4pt, stroke: (left: 4pt + accent))[
-  #text(font: ${typo.headingFont}, size: 21pt, weight: "bold", fill: ink)[#data.personalInfo.fullName]
-  #if data.personalInfo.title != "" [
-    #linebreak()
-    #text(size: 11pt, weight: "medium", fill: accent)[#data.personalInfo.title]
-  ]
-  #v(5pt)
-  #contact_line()
-]
-#if data.personalInfo.summary != "" [
-  #v(7pt)
-  #text(fill: ink)[#data.personalInfo.summary]
-]
 #let sidebar_ids = ("skills", "education", "certifications", "languages")
 #let main_secs = data.sectionOrder.filter(s => not sidebar_ids.contains(s))
 #let side_secs = data.sectionOrder.filter(s => sidebar_ids.contains(s))
-#v(6pt)
 #grid(
-  columns: (1fr, 2.1fr),
+  columns: (31%, 1fr),
   column-gutter: 16pt,
   [
-    #for sec in side_secs { render_section(sec, section_heading_pill) }
+    #box(width: 100%, fill: soft_bg, inset: 12pt, radius: 6pt, stroke: (left: 3pt + accent))[
+      #if has_photo [
+        #align(center)[#render_portrait(68pt)]
+        #v(8pt)
+      ]
+      #text(font: ${typo.headingFont}, size: 17pt, weight: "bold", fill: ink)[#data.personalInfo.fullName]
+      #if data.personalInfo.title != "" [
+        #linebreak()
+        #text(size: 9.5pt, weight: "medium", fill: accent)[#data.personalInfo.title]
+      ]
+      #v(6pt)
+      #text(size: 8pt, fill: muted)[
+        #if data.personalInfo.email != "" [ #data.personalInfo.email #linebreak() ]
+        #if data.personalInfo.phone != "" [ #data.personalInfo.phone #linebreak() ]
+        #if data.personalInfo.location != "" [ #data.personalInfo.location #linebreak() ]
+        #if data.personalInfo.websiteDisplay != "" [ #data.personalInfo.websiteDisplay ]
+      ]
+      #for sec in side_secs { render_section(sec, section_heading_pill) }
+    ]
   ],
   [
+    #if data.personalInfo.summary != "" [
+      #text(fill: muted)[#data.personalInfo.summary]
+      #v(4pt)
+    ]
     #for sec in main_secs { render_section(sec, section_heading_bar) }
   ],
 )
-#render_declaration()
-`;
-
-    case "ats-pro":
-      return `${prelude}
-#text(font: ${typo.headingFont}, size: 20pt, weight: "bold", fill: ink)[#data.personalInfo.fullName]
-#if data.personalInfo.title != "" [
-  #linebreak()
-  #text(size: 10.5pt, weight: "medium", fill: muted)[#data.personalInfo.title]
-]
-#v(3pt)
-#contact_line()
-#v(4pt)
-#line(length: 100%, stroke: 1pt + ink)
-#if data.personalInfo.summary != "" [
-  #section_heading_rule("Summary")
-  #data.personalInfo.summary
-]
-#for sec in data.sectionOrder { render_section(sec, section_heading_rule) }
 #render_declaration()
 `;
 
@@ -478,7 +736,7 @@ export function buildResumeTypst(
 #v(4pt)
 #line(length: 100%, stroke: 0.8pt + ink)
 #if data.personalInfo.summary != "" [
-  #section_heading_bar("Research & Profile")
+  #section_heading_bar("Research & Academic Profile")
   #data.personalInfo.summary
 ]
 #let academic_order = ("education", "experience", "projects", "awards", "certifications", "skills", "volunteer", "languages")
@@ -492,10 +750,10 @@ export function buildResumeTypst(
   columns: (1fr, auto),
   align: bottom,
   [
-    #text(font: ${typo.headingFont}, size: 19pt, weight: "bold", fill: ink)[#data.personalInfo.fullName]
-    #if data.personalInfo.title != "" [ — #text(size: 10.5pt, fill: accent, weight: "medium")[#data.personalInfo.title] ]
+    #text(font: ${typo.headingFont}, size: 18pt, weight: "bold", fill: ink)[#data.personalInfo.fullName]
+    #if data.personalInfo.title != "" [ #text(size: 10pt, fill: accent, weight: "medium")[ · #data.personalInfo.title] ]
   ],
-  [#text(size: 8pt, fill: accent, weight: "bold")[TECH CV]],
+  [#text(font: ${typo.headingFont}, size: 7.5pt, fill: accent, weight: "bold")[ENGINEER_CV]],
 )
 #v(2pt)
 #contact_line()
@@ -512,11 +770,11 @@ export function buildResumeTypst(
     case "editorial":
       return `${prelude}
 #grid(
-  columns: (2fr, 1fr),
+  columns: (1.8fr, 1fr),
   column-gutter: 14pt,
   align: bottom,
   [
-    #text(font: ${typo.headingFont}, size: 23pt, weight: "bold", fill: ink)[#data.personalInfo.fullName]
+    #text(font: ${typo.headingFont}, size: 24pt, weight: "bold", fill: ink)[#data.personalInfo.fullName]
     #if data.personalInfo.title != "" [
       #linebreak()
       #text(size: 10.5pt, fill: accent, weight: "medium")[#data.personalInfo.title]
@@ -524,7 +782,7 @@ export function buildResumeTypst(
   ],
   [
     #align(right)[
-      #text(size: 8.5pt, fill: muted)[
+      #text(size: 8.3pt, fill: muted)[
         #if data.personalInfo.email != "" [ #data.personalInfo.email #linebreak() ]
         #if data.personalInfo.phone != "" [ #data.personalInfo.phone #linebreak() ]
         #if data.personalInfo.location != "" [ #data.personalInfo.location #linebreak() ]
@@ -537,7 +795,7 @@ export function buildResumeTypst(
 #line(length: 100%, stroke: 2pt + accent)
 #if data.personalInfo.summary != "" [
   #v(6pt)
-  #text(size: 9.8pt, fill: ink)[#data.personalInfo.summary]
+  #text(size: 9.7pt, fill: ink)[#data.personalInfo.summary]
 ]
 #for sec in data.sectionOrder { render_section(sec, section_heading_bar) }
 #render_declaration()
@@ -566,12 +824,8 @@ export function buildResumeTypst(
 #grid(
   columns: (2.1fr, 1fr),
   column-gutter: 16pt,
-  [
-    #for sec in main_secs { render_section(sec, section_heading_bar) }
-  ],
-  [
-    #for sec in side_secs { render_section(sec, section_heading_bar) }
-  ],
+  [ #for sec in main_secs { render_section(sec, section_heading_bar) } ],
+  [ #for sec in side_secs { render_section(sec, section_heading_bar) } ],
 )
 #render_declaration()
 `;
@@ -602,8 +856,8 @@ export function buildCoverLetterTypst(
   return `
 #let data = json.decode("${jsonEscaped}")
 #let accent = rgb("${accent}")
-#let ink = rgb("#0F172A")
-#let muted = rgb("#475569")
+#let ink = rgb("#1A1917")
+#let muted = rgb("#57534E")
 
 #set page(paper: "${paper}", margin: (x: 0.75in, y: 0.7in))
 #set text(font: ${typo.bodyFont}, size: 10.2pt, fill: ink)

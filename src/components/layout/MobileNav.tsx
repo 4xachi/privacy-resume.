@@ -140,7 +140,7 @@ export default function MobileNav({
                     setSheetOpen(false);
                     onDownloadPdf();
                   }}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-blue-600 text-white text-xs font-bold shadow-sm min-h-[46px] disabled:opacity-60"
+                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#1F4E46] dark:bg-[#4D9A89] dark:text-[#111110] text-white text-xs font-bold shadow-sm min-h-[46px] disabled:opacity-60"
                 >
                   <Download className="w-4 h-4" />
                   {isExportingPdf ? "Compiling..." : "Download PDF"}
@@ -160,8 +160,8 @@ export default function MobileNav({
             onClick={() => onSelectTab("dashboard")}
             className={`flex flex-col items-center justify-center min-h-[46px] rounded-2xl text-[11px] font-semibold transition-colors ${
               activeTab === "dashboard"
-                ? "bg-slate-900 text-white dark:bg-blue-500"
-                : "text-slate-600 dark:text-slate-300"
+                ? "bg-[#1F4E46] text-white dark:bg-[#4D9A89] dark:text-[#111110]"
+                : "text-stone-600 dark:text-stone-300"
             }`}
           >
             <FolderKanban className="w-4 h-4 mb-0.5" />
@@ -176,8 +176,8 @@ export default function MobileNav({
             }}
             className={`flex flex-col items-center justify-center min-h-[46px] rounded-2xl text-[11px] font-semibold transition-colors disabled:opacity-35 ${
               isEditActive
-                ? "bg-slate-900 text-white dark:bg-blue-500"
-                : "text-slate-600 dark:text-slate-300"
+                ? "bg-[#1F4E46] text-white dark:bg-[#4D9A89] dark:text-[#111110]"
+                : "text-stone-600 dark:text-stone-300"
             }`}
           >
             <FileEdit className="w-4 h-4 mb-0.5" />
@@ -192,8 +192,8 @@ export default function MobileNav({
             }}
             className={`flex flex-col items-center justify-center min-h-[46px] rounded-2xl text-[11px] font-semibold transition-colors disabled:opacity-35 ${
               isPreviewActive
-                ? "bg-slate-900 text-white dark:bg-blue-500"
-                : "text-slate-600 dark:text-slate-300"
+                ? "bg-[#1F4E46] text-white dark:bg-[#4D9A89] dark:text-[#111110]"
+                : "text-stone-600 dark:text-stone-300"
             }`}
           >
             <Eye className="w-4 h-4 mb-0.5" />
@@ -204,8 +204,8 @@ export default function MobileNav({
             onClick={() => setSheetOpen(true)}
             className={`flex flex-col items-center justify-center min-h-[46px] rounded-2xl text-[11px] font-semibold transition-colors ${
               ["tailor", "cover-letter", "tracker", "privacy"].includes(activeTab)
-                ? "bg-slate-900 text-white dark:bg-blue-500"
-                : "text-slate-600 dark:text-slate-300"
+                ? "bg-[#1F4E46] text-white dark:bg-[#4D9A89] dark:text-[#111110]"
+                : "text-stone-600 dark:text-stone-300"
             }`}
           >
             <Menu className="w-4 h-4 mb-0.5" />
