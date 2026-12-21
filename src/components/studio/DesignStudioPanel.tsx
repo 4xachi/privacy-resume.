@@ -17,6 +17,7 @@ import {
   DEFAULT_DESIGN_CONFIG,
   DEFAULT_SECTION_ORDER,
   TEMPLATE_DEFAULT_FONTS,
+  templateSupportsPhoto,
 } from "../../lib/utils";
 
 const TEMPLATES: { id: TemplateId; name: string; tag: string }[] = [
@@ -149,6 +150,7 @@ export default function DesignStudioPanel({ resume }: DesignStudioPanelProps) {
       </div>
 
       {/* 1:1 Portrait Photo */}
+      {templateSupportsPhoto(resume.template) && (
       <div className="p-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50/70 dark:bg-stone-900/50 flex items-center gap-3">
         <div className="w-12 h-12 rounded-xl overflow-hidden bg-stone-200 dark:bg-stone-800 shrink-0 flex items-center justify-center border border-stone-300/70 dark:border-white/10">
           {resume.resumeData.personalInfo.photo ? (
@@ -201,6 +203,7 @@ export default function DesignStudioPanel({ resume }: DesignStudioPanelProps) {
           onChange={handlePhotoSelect}
         />
       </div>
+      )}
 
       {/* Paper Size & Density */}
       <div className="grid grid-cols-2 gap-3">

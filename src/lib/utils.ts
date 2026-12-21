@@ -12,6 +12,12 @@ export const TEMPLATE_DEFAULT_FONTS: Record<TemplateId, FontPairing> = {
   "compact-tech": "mono",
 };
 
+export const PHOTO_SUPPORTED_TEMPLATES = new Set<string>(["portrait-pro", "creative"]);
+
+export function templateSupportsPhoto(templateId: string | undefined | null): boolean {
+  return Boolean(templateId && PHOTO_SUPPORTED_TEMPLATES.has(templateId));
+}
+
 export const DEFAULT_SECTION_ORDER: string[] = [
   "experience",
   "projects",

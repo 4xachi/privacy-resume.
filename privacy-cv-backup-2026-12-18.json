@@ -1,0 +1,229 @@
+{
+  "exportedAt": "2026-12-18T05:17:38.388Z",
+  "version": 2,
+  "resumes": [
+    {
+      "id": "b9x0wy1cqql",
+      "name": "EstradaCV",
+      "createdAt": 1782754799726,
+      "updatedAt": 1797570901557,
+      "resumeData": {
+        "personalInfo": {
+          "fullName": "JOHN MARK ESTRADA",
+          "title": "SOFTWARE DEVELOPER",
+          "email": "jhnmrkmain@gmail.com",
+          "phone": "0993-224-8957",
+          "location": "Tagaytay City",
+          "website": "estrada-folio.onrender.com",
+          "summary": "Software Engineer experienced in web development, database optimization, and AI tools. Skilled in Python, React, TypeScript, PHP, and SQL to build practical applications. Focused on backend stability and high-performing user interfaces."
+        },
+        "experience": [
+          {
+            "company": "PCLE COMPUTER WORX",
+            "position": "Lead Web Developer Intern",
+            "current": false,
+            "description": "• Refactored legacy PHP, JavaScript, and SQL code for the core e-commerce platform, resolving database connection errors and tuning database queries to maintain website uptime and stability during high-traffic sales periods.\n• Redesigned the frontend checkout interface using HTML, CSS, and JavaScript, correcting layout bugs on mobile devices and simplifying the purchasing flow to reduce user drop-off during checkout.",
+            "endDate": "2023-02",
+            "location": "Tagaytay City",
+            "startDate": "2022-09",
+            "id": "p6g6dt0kcvm"
+          },
+          {
+            "company": "FIBERBLAZE (DASCA BRANCH)",
+            "position": "Lead AI Engineer Intern",
+            "location": "Philippines",
+            "startDate": "2026-08",
+            "endDate": "2026-11",
+            "current": false,
+            "description": "• Managed the technical department's multi-branch inventory and equipment tracking system, keeping hardware records accurate across all office locations.\n• Built the desktop application using Tauri, React, and Tailwind CSS with a NestJS, PostgreSQL, and Prisma backend, delivering a responsive and reliable tool for the operations team.\n• Created REST APIs to automate equipment transfers and process real-time stock updates, preventing inventory discrepancies between branches.",
+            "id": "w9n4m5qfbh"
+          }
+        ],
+        "education": [
+          {
+            "school": "AISAT DASMA",
+            "current": true,
+            "degree": "Bachelor of Science",
+            "endDate": "Present",
+            "fieldOfStudy": "Computer Science",
+            "gpa": "",
+            "location": "",
+            "startDate": "October 2023",
+            "id": "g5hacut599b"
+          },
+          {
+            "school": "Olivarez College Tagaytay",
+            "current": false,
+            "degree": "Information and Communication Technology",
+            "endDate": "April 2023",
+            "fieldOfStudy": "",
+            "gpa": "",
+            "location": "",
+            "startDate": "",
+            "id": "ex8q4uqht9s"
+          }
+        ],
+        "skills": [
+          {
+            "category": "Languages",
+            "skills": [
+              "JavaScript",
+              "TypeScript",
+              "PHP",
+              "Java",
+              "Python",
+              "Dart",
+              "C++",
+              "SQL",
+              "HTML5",
+              "CSS3"
+            ],
+            "id": "boadvtqdwh4"
+          },
+          {
+            "category": "Frameworks & Libraries",
+            "skills": [
+              "React",
+              "React Native",
+              "Flutter",
+              "Django",
+              "Flask",
+              "NestJS",
+              "Tailwind CSS",
+              "Tauri",
+              "Prisma"
+            ],
+            "id": "sf2j0yu12zf"
+          },
+          {
+            "category": "Databases & Cloud Platforms",
+            "skills": [
+              "MySQL",
+              "PostgreSQL",
+              "MongoDB",
+              "Firebase",
+              "Supabase"
+            ],
+            "id": "wos2rwhhr1q"
+          },
+          {
+            "category": "Tools & Methodologies",
+            "skills": [
+              "Git",
+              "GitHub",
+              "Vercel",
+              "Render",
+              "Linux",
+              "Windows",
+              "REST APIs",
+              "Cursor",
+              "Claude",
+              "Codex",
+              "Antigravity",
+              "Microsoft Office"
+            ],
+            "id": "hm3o9fjnbq"
+          }
+        ],
+        "projects": [
+          {
+            "name": "EVYM HUMANIZER",
+            "description": "Developed a system to rewrite AI-generated content into natural human patterns, resulting in a 25% increase in user engagement for client projects.",
+            "endDate": "",
+            "link": "github.com/4xachi/evym-humanizer",
+            "role": "Lead Dev",
+            "startDate": "",
+            "id": "qe223s5uafp"
+          },
+          {
+            "name": "EYYSATCITY",
+            "description": "Created an interactive student simulation environment that tracks user progress, allowing for better identification of resource gaps and increased support follow-ups.",
+            "endDate": "",
+            "link": "github.com/4xachi/EYYSATCITY",
+            "role": "Lead Dev",
+            "startDate": "",
+            "id": "r1cyg8clznk"
+          },
+          {
+            "name": "PRIVACY RESUME",
+            "description": "Built an AI-powered resume builder tool that reduced user document creation time by 40% through automated content suggestions.",
+            "endDate": "",
+            "link": "privacy-cv.onrender.com",
+            "role": "Lead Dev",
+            "startDate": "",
+            "id": "ubmwpjgy4d"
+          },
+          {
+            "name": "OJTrack",
+            "role": "Lead Dev",
+            "link": "https://ojtrack-ph.onrender.com",
+            "startDate": "",
+            "endDate": "",
+            "description": "Designed and deployed an AI-driven progress tracker for on-the-job training programs, giving Interns clear visibility into onboarding workflows.",
+            "id": "9opp53k3sp"
+          },
+          {
+            "name": "DevJ-QR",
+            "role": "Lead Dev",
+            "link": "https://devj-qr.onrender.com",
+            "startDate": "2026",
+            "endDate": "",
+            "description": "Built a browser-based QR design studio that encodes custom-branded codes, password-locked notes, and digital contact cards directly into the link without needing a backend database.",
+            "id": "sk0gkyokku"
+          }
+        ],
+        "certifications": [
+          {
+            "name": "Python Core",
+            "issuer": "SoloLearn",
+            "date": "2023-09",
+            "link": "https://api2.sololearn.com/v2/certificates/CC-FAS8QCJJ/image/png?t=639198646602375617",
+            "id": "3n4pnzbp7yy"
+          },
+          {
+            "name": "JavaScript Intermediate",
+            "issuer": "SoloLearn",
+            "date": "2023-08",
+            "link": "https://api2.sololearn.com/v2/certificates/CC-OPP74SX5/image/png?t=639198648051155175",
+            "id": "h0i0akam0wh"
+          }
+        ],
+        "awards": [],
+        "languages": [],
+        "volunteer": [],
+        "sectionOrder": [
+          "experience",
+          "skills",
+          "projects",
+          "education",
+          "certifications",
+          "awards",
+          "languages",
+          "volunteer"
+        ]
+      },
+      "template": "ats-pro",
+      "atsScore": 89,
+      "design": {
+        "paperSize": "a4",
+        "fontPairing": "jakarta",
+        "accentColor": "#1E3A5F",
+        "density": "balanced",
+        "showDeclaration": false,
+        "declarationText": "I hereby declare that all the information provided above is true and correct to the best of my knowledge."
+      },
+      "coverLetter": {
+        "recipientName": "Hiring Manager",
+        "recipientTitle": "",
+        "company": "",
+        "companyAddress": "",
+        "date": "December 18, 2026",
+        "salutation": "Dear Hiring Manager,",
+        "body": "",
+        "signOff": "Sincerely,\nJohn Mark Estrada"
+      },
+      "snapshots": [],
+      "isMaster": true
+    }
+  ]
+}

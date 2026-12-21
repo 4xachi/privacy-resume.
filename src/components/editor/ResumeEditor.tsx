@@ -19,7 +19,7 @@ import {
   User,
 } from "lucide-react";
 import { useAppStore } from "../../lib/store";
-import { cropImageToSquareDataUrl, generateId } from "../../lib/utils";
+import { cropImageToSquareDataUrl, generateId, templateSupportsPhoto } from "../../lib/utils";
 import { auditBullets } from "../../lib/atsEngine";
 import { rewriteBullets } from "../../lib/gemini";
 
@@ -258,6 +258,7 @@ export default function ResumeEditor() {
         {activeEditorTab === "personal" && (
           <div className="space-y-4">
             {/* Image-Only 1:1 Portrait Uploader */}
+            {templateSupportsPhoto(currentResume.template) && (
             <div className="p-3.5 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50/70 dark:bg-stone-900/50 flex items-center gap-3.5">
               <div className="w-14 h-14 rounded-2xl overflow-hidden bg-stone-200 dark:bg-stone-800 shrink-0 flex items-center justify-center border border-stone-300/70 dark:border-white/10">
                 {data.personalInfo.photo ? (
@@ -310,6 +311,7 @@ export default function ResumeEditor() {
                 onChange={handlePhotoUpload}
               />
             </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>

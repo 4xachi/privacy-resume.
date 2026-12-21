@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, sanitizeUrl, slugifyFilename } from "../utils";
+import { formatDate, sanitizeUrl, slugifyFilename, templateSupportsPhoto } from "../utils";
 
 describe("sanitizeUrl", () => {
   it("allows https, http, mailto, tel", () => {
@@ -37,5 +37,16 @@ describe("slugifyFilename", () => {
   it("produces safe filenames", () => {
     expect(slugifyFilename("Alex Rivera — Senior CV!")).toBe("Alex_Rivera_Senior_CV");
     expect(slugifyFilename("   ")).toBe("resume");
+  });
+});
+
+describe("templateSupportsPhoto", () => {
+  it("returns true only for photo-supporting templates", () => {
+    expect(templateSupportsPhoto("portrait-pro")).toBe(true);
+    expect(templateSupportsPhoto("creative")).toBe(true);
+    expect(templateSupportsPhoto("modern")).toBe(false);
+    expect(templateSupportsPhoto("ats-pro")).toBe(false);
+    expect(templateSupportsPhoto("")).toBe(false);
+    expect(templateSupportsPhoto(undefined)).toBe(false);
   });
 });
