@@ -15,6 +15,7 @@ import PrivacyCvLogo from "../brand/PrivacyCvLogo";
 import { useAppStore } from "../../lib/store";
 import { parseResumeFile } from "../../lib/parser";
 import { parseResumeText } from "../../lib/gemini";
+import { parseResumeTextLocally } from "../../lib/resumeTextParser";
 import { saveResume } from "../../lib/db";
 import { generateId, normalizeResume } from "../../lib/utils";
 import { Resume } from "../../types";
@@ -38,6 +39,7 @@ export default function DashboardView({
     duplicateAsVariant,
     setMasterResume,
     loadInitialData,
+    settings,
     addToast,
   } = useAppStore();
 
@@ -86,20 +88,27 @@ export default function DashboardView({
       const rawText = await parseResumeFile(file, (msg) => setParseProgress(msg));
       const baseName = file.name.replace(/\.[^/.]+$/, "") || "Imported Resume";
       const created = await createResume(baseName, false);
-      try {
-        setParseProgress("Structuring sections with Gemini...");
-        const structured = await parseResumeText(rawText);
+      const hasGeminiKey = Boolean(
+        settings.geminiApiKey?.trim() || settings.geminiApiKeys?.some((k) => k.trim())
+      );
+      if (hasGeminiKey) {
+        try {
+          setParseProgress("Structuring sections with Gemini...");
+          const structured = await parseResumeText(rawText);
+          useAppStore.getState().updateResumeData(() => structured, false);
+          addToast(`Imported & structured "${baseName}".`, "success");
+        } catch {
+          const structured = parseResumeTextLocally(rawText);
+          useAppStore.getState().updateResumeData(() => structured, false);
+          addToast(
+            `Imported & structured "${baseName}" locally (AI unavailable).`,
+            "info"
+          );
+        }
+      } else {
+        const structured = parseResumeTextLocally(rawText);
         useAppStore.getState().updateResumeData(() => structured, false);
-        addToast(`Imported & structured "${baseName}".`, "success");
-      } catch {
-        useAppStore.getState().updateResumeData((prev) => ({
-          ...prev,
-          personalInfo: { ...prev.personalInfo, summary: rawText.slice(0, 1200) },
-        }));
-        addToast(
-          "Imported raw text (add a Gemini API key in Privacy & Keys for auto-structuring).",
-          "info"
-        );
+        addToast(`Imported "${baseName}" locally.`, "success");
       }
       await selectResume(created.id);
       onOpenStudio();

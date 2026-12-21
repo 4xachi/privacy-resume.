@@ -1,9 +1,11 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Award,
   BadgeCheck,
   Briefcase,
   Camera,
+  Check,
+  ChevronDown,
   Code,
   FolderGit,
   Globe2,
@@ -55,10 +57,35 @@ export default function ResumeEditor() {
 
   const [rewritingId, setRewritingId] = useState<string | null>(null);
   const [skillDrafts, setSkillDrafts] = useState<Record<string, string>>({});
+  const [sectionMenuOpen, setSectionMenuOpen] = useState(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
+  const sectionMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!sectionMenuOpen) return;
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (sectionMenuRef.current && !sectionMenuRef.current.contains(e.target as Node)) {
+        setSectionMenuOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSectionMenuOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("touchstart", handleOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("touchstart", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [sectionMenuOpen]);
 
   // Hook-safe early return AFTER all hooks
   if (!currentResume) return null;
+
+  const activeSection = SECTIONS.find((s) => s.id === activeEditorTab) || SECTIONS[0];
+  const ActiveSectionIcon = activeSection.icon;
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -142,8 +169,70 @@ export default function ResumeEditor() {
         </div>
       </div>
 
-      {/* Horizontal Scrollable Section Chips */}
-      <div className="flex items-center gap-1.5 px-3 py-2.5 overflow-x-auto border-b border-slate-200/80 dark:border-white/10 shrink-0">
+      {/* Mobile Liquid Glass Section Dropdown */}
+      <div
+        ref={sectionMenuRef}
+        className="lg:hidden relative px-3 py-2.5 border-b border-slate-200/80 dark:border-white/10 shrink-0"
+      >
+        <button
+          type="button"
+          onClick={() => setSectionMenuOpen((open) => !open)}
+          aria-haspopup="listbox"
+          aria-expanded={sectionMenuOpen}
+          aria-label="Select resume section"
+          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-2xl liquid-glass-pill liquid-glass-refract text-xs font-semibold text-stone-900 dark:text-stone-100 min-h-[44px] transition-all cursor-pointer"
+        >
+          <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1F4E46] text-white dark:bg-[#4D9A89] dark:text-[#111110] shadow-xs">
+            <ActiveSectionIcon className="w-3.5 h-3.5" />
+            {activeSection.label}
+          </span>
+          <span className="flex items-center gap-1.5 pr-1 text-[11px] font-medium text-stone-500 dark:text-stone-400">
+            Section
+            <ChevronDown
+              className={`w-4 h-4 transition-transform ${sectionMenuOpen ? "rotate-180" : ""}`}
+            />
+          </span>
+        </button>
+
+        {sectionMenuOpen && (
+          <div
+            role="listbox"
+            aria-label="Resume sections"
+            className="absolute left-3 right-3 top-[calc(100%-4px)] z-40 rounded-2xl liquid-glass liquid-glass-refract p-1.5 space-y-0.5 max-h-[60vh] overflow-y-auto"
+          >
+            {SECTIONS.map((sec) => {
+              const Icon = sec.icon;
+              const active = activeEditorTab === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => {
+                    setActiveEditorTab(sec.id);
+                    setSectionMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer min-h-[40px] ${
+                    active
+                      ? "bg-[#1F4E46] text-white dark:bg-[#4D9A89] dark:text-[#111110] shadow-xs"
+                      : "text-stone-700 dark:text-stone-200 hover:bg-stone-900/6 dark:hover:bg-white/10"
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <Icon className="w-3.5 h-3.5" />
+                    {sec.label}
+                  </span>
+                  {active && <Check className="w-3.5 h-3.5" />}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Horizontal Scrollable Section Chips (Desktop) */}
+      <div className="hidden lg:flex items-center gap-1.5 px-3 py-2.5 overflow-x-auto border-b border-slate-200/80 dark:border-white/10 shrink-0">
         {SECTIONS.map((sec) => {
           const Icon = sec.icon;
           const active = activeEditorTab === sec.id;
