@@ -47,9 +47,24 @@
   transform: translateZ(0);
 }
 
-@supports (backdrop-filter: blur(1px) url(#liquid-glass-refract)) {
-  .liquid-glass-refract {
-    backdrop-filter: blur(16px) saturate(185%) url(#liquid-glass-refract);
+@media (max-width: 1023px) {
+  .liquid-glass,
+  .liquid-glass-pill {
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+  }
+
+  .liquid-glass-sheet {
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  @supports (backdrop-filter: blur(1px) url(#liquid-glass-refract)) {
+    .liquid-glass-refract {
+      backdrop-filter: blur(16px) saturate(185%) url(#liquid-glass-refract);
+    }
   }
 }
 

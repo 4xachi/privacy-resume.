@@ -9,6 +9,17 @@ export default defineConfig(() => {
     worker: {
       format: "es" as const,
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            "vendor-react": ["react", "react-dom", "zustand"],
+            "vendor-motion": ["motion"],
+            "vendor-icons": ["lucide-react"],
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
   Download,
@@ -13,7 +13,6 @@ import {
 import { DesignConfig, Resume } from "../../types";
 import { buildResumeTypst } from "../../lib/typst/templates";
 import { typstService } from "../../lib/typst/typstService";
-import { exportResumeToDocx } from "../../lib/docxGenerator";
 import { slugifyFilename } from "../../lib/utils";
 import { useAppStore } from "../../lib/store";
 
@@ -21,14 +20,17 @@ interface TypstPaperStageProps {
   resume: Resume;
   design: DesignConfig;
   onOpenDesign?: () => void;
+  paused?: boolean;
 }
 
 export default function TypstPaperStage({
   resume,
   design,
   onOpenDesign,
+  paused = false,
 }: TypstPaperStageProps) {
-  const { flushAutosave, addToast } = useAppStore();
+  const flushAutosave = useAppStore((s) => s.flushAutosave);
+  const addToast = useAppStore((s) => s.addToast);
   const [svgMarkup, setSvgMarkup] = useState<string>("");
   const [isCompiling, setIsCompiling] = useState<boolean>(true);
   const [compileError, setCompileError] = useState<string | null>(null);
@@ -39,16 +41,26 @@ export default function TypstPaperStage({
   const pinchStartZoomRef = useRef<number>(1);
 
   const photoDataUrl = resume.resumeData.personalInfo.photo;
-  const typSource = buildResumeTypst(
-    resume.resumeData,
-    resume.template,
-    design,
-    Boolean(photoDataUrl)
-  );
+  const typSource = useMemo(() => {
+    if (paused) return "";
+    return buildResumeTypst(
+      resume.resumeData,
+      resume.template,
+      design,
+      Boolean(photoDataUrl)
+    );
+  }, [paused, resume.resumeData, resume.template, design, photoDataUrl]);
 
   useEffect(() => {
+    if (paused || !typSource) return;
     let cancelled = false;
     setIsCompiling(true);
+    const delay =
+      typeof navigator !== "undefined" &&
+      navigator.hardwareConcurrency &&
+      navigator.hardwareConcurrency <= 4
+        ? 300
+        : 160;
     const timer = setTimeout(async () => {
       try {
         const svg = await typstService.compileToSvg(typSource, photoDataUrl);
@@ -63,13 +75,13 @@ export default function TypstPaperStage({
           setIsCompiling(false);
         }
       }
-    }, 160);
+    }, delay);
 
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [typSource, photoDataUrl]);
+  }, [paused, typSource, photoDataUrl]);
 
   const handleDownloadPdf = async () => {
     setIsExportingPdf(true);
@@ -126,6 +138,7 @@ export default function TypstPaperStage({
     try {
       await flushAutosave();
       const latest = useAppStore.getState().currentResume || resume;
+      const { exportResumeToDocx } = await import("../../lib/docxGenerator");
       await exportResumeToDocx(
         latest.resumeData,
         slugifyFilename(latest.name),

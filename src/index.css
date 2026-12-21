@@ -59,6 +59,10 @@
   background-size: 20px 20px;
 }
 
+.typst-svg-page {
+  contain: layout style;
+}
+
 .typst-svg-page svg {
   width: 100%;
   height: auto;

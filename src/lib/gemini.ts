@@ -1,131 +1,147 @@
-import { GoogleGenAI, Type } from "@google/genai";
 import { CoverLetterData, JobMatchResult, ResumeAnalysis, ResumeData } from "../types";
 import { useAppStore } from "./store";
 import { DEFAULT_SECTION_ORDER, generateId } from "./utils";
 
+const SchemaType = {
+  OBJECT: "OBJECT",
+  STRING: "STRING",
+  ARRAY: "ARRAY",
+  BOOLEAN: "BOOLEAN",
+  NUMBER: "NUMBER",
+} as const;
+
+let cachedGenAIClass: typeof import("@google/genai").GoogleGenAI | null = null;
+async function loadGoogleGenAI() {
+  if (!cachedGenAIClass) {
+    const mod = await import("@google/genai");
+    cachedGenAIClass = mod.GoogleGenAI;
+  }
+  return cachedGenAIClass;
+}
+
 const resumeDataSchema = {
-  type: Type.OBJECT,
+  type: SchemaType.OBJECT,
   properties: {
     personalInfo: {
-      type: Type.OBJECT,
+      type: SchemaType.OBJECT,
       properties: {
-        fullName: { type: Type.STRING },
-        title: { type: Type.STRING },
-        email: { type: Type.STRING },
-        phone: { type: Type.STRING },
-        location: { type: Type.STRING },
-        website: { type: Type.STRING },
-        summary: { type: Type.STRING },
+        fullName: { type: SchemaType.STRING },
+        title: { type: SchemaType.STRING },
+        email: { type: SchemaType.STRING },
+        phone: { type: SchemaType.STRING },
+        location: { type: SchemaType.STRING },
+        website: { type: SchemaType.STRING },
+        summary: { type: SchemaType.STRING },
       },
       required: ["fullName"],
     },
     experience: {
-      type: Type.ARRAY,
+      type: SchemaType.ARRAY,
       items: {
-        type: Type.OBJECT,
+        type: SchemaType.OBJECT,
         properties: {
-          company: { type: Type.STRING },
-          position: { type: Type.STRING },
-          location: { type: Type.STRING },
-          startDate: { type: Type.STRING },
-          endDate: { type: Type.STRING },
-          current: { type: Type.BOOLEAN },
-          description: { type: Type.STRING },
+          company: { type: SchemaType.STRING },
+          position: { type: SchemaType.STRING },
+          location: { type: SchemaType.STRING },
+          startDate: { type: SchemaType.STRING },
+          endDate: { type: SchemaType.STRING },
+          current: { type: SchemaType.BOOLEAN },
+          description: { type: SchemaType.STRING },
         },
         required: ["company", "position"],
       },
     },
     education: {
-      type: Type.ARRAY,
+      type: SchemaType.ARRAY,
       items: {
-        type: Type.OBJECT,
+        type: SchemaType.OBJECT,
         properties: {
-          school: { type: Type.STRING },
-          degree: { type: Type.STRING },
-          fieldOfStudy: { type: Type.STRING },
-          location: { type: Type.STRING },
-          startDate: { type: Type.STRING },
-          endDate: { type: Type.STRING },
-          current: { type: Type.BOOLEAN },
-          gpa: { type: Type.STRING },
+          school: { type: SchemaType.STRING },
+          degree: { type: SchemaType.STRING },
+          fieldOfStudy: { type: SchemaType.STRING },
+          location: { type: SchemaType.STRING },
+          startDate: { type: SchemaType.STRING },
+          endDate: { type: SchemaType.STRING },
+          current: { type: SchemaType.BOOLEAN },
+          gpa: { type: SchemaType.STRING },
         },
         required: ["school"],
       },
     },
     skills: {
-      type: Type.ARRAY,
+      type: SchemaType.ARRAY,
       items: {
-        type: Type.OBJECT,
+        type: SchemaType.OBJECT,
         properties: {
-          category: { type: Type.STRING },
-          skills: { type: Type.ARRAY, items: { type: Type.STRING } },
+          category: { type: SchemaType.STRING },
+          skills: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
         },
         required: ["category"],
       },
     },
     projects: {
-      type: Type.ARRAY,
+      type: SchemaType.ARRAY,
       items: {
-        type: Type.OBJECT,
+        type: SchemaType.OBJECT,
         properties: {
-          name: { type: Type.STRING },
-          role: { type: Type.STRING },
-          link: { type: Type.STRING },
-          startDate: { type: Type.STRING },
-          endDate: { type: Type.STRING },
-          description: { type: Type.STRING },
+          name: { type: SchemaType.STRING },
+          role: { type: SchemaType.STRING },
+          link: { type: SchemaType.STRING },
+          startDate: { type: SchemaType.STRING },
+          endDate: { type: SchemaType.STRING },
+          description: { type: SchemaType.STRING },
         },
         required: ["name"],
       },
     },
     certifications: {
-      type: Type.ARRAY,
+      type: SchemaType.ARRAY,
       items: {
-        type: Type.OBJECT,
+        type: SchemaType.OBJECT,
         properties: {
-          name: { type: Type.STRING },
-          issuer: { type: Type.STRING },
-          date: { type: Type.STRING },
-          link: { type: Type.STRING },
+          name: { type: SchemaType.STRING },
+          issuer: { type: SchemaType.STRING },
+          date: { type: SchemaType.STRING },
+          link: { type: SchemaType.STRING },
         },
         required: ["name"],
       },
     },
     awards: {
-      type: Type.ARRAY,
+      type: SchemaType.ARRAY,
       items: {
-        type: Type.OBJECT,
+        type: SchemaType.OBJECT,
         properties: {
-          title: { type: Type.STRING },
-          issuer: { type: Type.STRING },
-          date: { type: Type.STRING },
-          description: { type: Type.STRING },
+          title: { type: SchemaType.STRING },
+          issuer: { type: SchemaType.STRING },
+          date: { type: SchemaType.STRING },
+          description: { type: SchemaType.STRING },
         },
         required: ["title"],
       },
     },
     languages: {
-      type: Type.ARRAY,
+      type: SchemaType.ARRAY,
       items: {
-        type: Type.OBJECT,
+        type: SchemaType.OBJECT,
         properties: {
-          language: { type: Type.STRING },
-          proficiency: { type: Type.STRING },
+          language: { type: SchemaType.STRING },
+          proficiency: { type: SchemaType.STRING },
         },
         required: ["language"],
       },
     },
     volunteer: {
-      type: Type.ARRAY,
+      type: SchemaType.ARRAY,
       items: {
-        type: Type.OBJECT,
+        type: SchemaType.OBJECT,
         properties: {
-          organization: { type: Type.STRING },
-          role: { type: Type.STRING },
-          startDate: { type: Type.STRING },
-          endDate: { type: Type.STRING },
-          current: { type: Type.BOOLEAN },
-          description: { type: Type.STRING },
+          organization: { type: SchemaType.STRING },
+          role: { type: SchemaType.STRING },
+          startDate: { type: SchemaType.STRING },
+          endDate: { type: SchemaType.STRING },
+          current: { type: SchemaType.BOOLEAN },
+          description: { type: SchemaType.STRING },
         },
         required: ["organization"],
       },
@@ -175,6 +191,7 @@ async function callGeminiDirect(params: {
   );
 
   let lastError: any = null;
+  const GoogleGenAI = await loadGoogleGenAI();
   for (const apiKey of keys) {
     const ai = new GoogleGenAI({ apiKey });
     for (const model of modelsToTry) {
@@ -259,6 +276,7 @@ export async function validateApiKey(
     return { valid: false, error: "API key cannot be empty." };
   }
   try {
+    const GoogleGenAI = await loadGoogleGenAI();
     const ai = new GoogleGenAI({ apiKey: trimmed });
     await ai.models.generateContent({
       model: "gemini-2.5-flash",
@@ -305,26 +323,26 @@ export async function analyzeResume(resumeData: ResumeData): Promise<ResumeAnaly
     config: {
       responseMimeType: "application/json",
       responseSchema: {
-        type: Type.OBJECT,
+        type: SchemaType.OBJECT,
         properties: {
-          atsScore: { type: Type.NUMBER },
-          readabilityScore: { type: Type.NUMBER },
-          keywordScore: { type: Type.NUMBER },
-          achievementScore: { type: Type.NUMBER },
+          atsScore: { type: SchemaType.NUMBER },
+          readabilityScore: { type: SchemaType.NUMBER },
+          keywordScore: { type: SchemaType.NUMBER },
+          achievementScore: { type: SchemaType.NUMBER },
           sectionScores: {
-            type: Type.ARRAY,
+            type: SchemaType.ARRAY,
             items: {
-              type: Type.OBJECT,
+              type: SchemaType.OBJECT,
               properties: {
-                sectionName: { type: Type.STRING },
-                score: { type: Type.NUMBER },
-                status: { type: Type.STRING },
+                sectionName: { type: SchemaType.STRING },
+                score: { type: SchemaType.NUMBER },
+                status: { type: SchemaType.STRING },
               },
             },
           },
-          suggestions: { type: Type.ARRAY, items: { type: Type.STRING } },
-          matchingKeywords: { type: Type.ARRAY, items: { type: Type.STRING } },
-          missingKeywords: { type: Type.ARRAY, items: { type: Type.STRING } },
+          suggestions: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
+          matchingKeywords: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
+          missingKeywords: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
         },
         required: ["atsScore", "suggestions"],
       },
@@ -350,11 +368,11 @@ export async function matchJobDescription(
     config: {
       responseMimeType: "application/json",
       responseSchema: {
-        type: Type.OBJECT,
+        type: SchemaType.OBJECT,
         properties: {
-          matchScore: { type: Type.NUMBER },
-          missingKeywords: { type: Type.ARRAY, items: { type: Type.STRING } },
-          optimizationSuggestions: { type: Type.ARRAY, items: { type: Type.STRING } },
+          matchScore: { type: SchemaType.NUMBER },
+          missingKeywords: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
+          optimizationSuggestions: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
         },
         required: ["matchScore", "missingKeywords", "optimizationSuggestions"],
       },

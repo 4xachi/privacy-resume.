@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useState } from "react";
 import {
   Loader2,
   Palette,
@@ -16,14 +16,25 @@ import DesktopRail from "./components/layout/DesktopRail";
 import MobileNav from "./components/layout/MobileNav";
 import DashboardView from "./components/dashboard/DashboardView";
 import ResumeEditor from "./components/editor/ResumeEditor";
-import DesignStudioPanel from "./components/studio/DesignStudioPanel";
-import TypstPaperStage from "./components/preview/TypstPaperStage";
-import TailorAtsView from "./components/tailor/TailorAtsView";
-import CoverLetterView from "./components/cover-letter/CoverLetterView";
-import ApplicationTrackerView from "./components/tracker/ApplicationTrackerView";
-import PrivacySettingsView from "./components/privacy/PrivacySettingsView";
 import { ToastContainer } from "./components/ToastContainer";
 import SplashLoader from "./components/brand/SplashLoader";
+
+const DesignStudioPanel = lazy(() => import("./components/studio/DesignStudioPanel"));
+const TypstPaperStage = lazy(() => import("./components/preview/TypstPaperStage"));
+const TailorAtsView = lazy(() => import("./components/tailor/TailorAtsView"));
+const CoverLetterView = lazy(() => import("./components/cover-letter/CoverLetterView"));
+const ApplicationTrackerView = lazy(
+  () => import("./components/tracker/ApplicationTrackerView")
+);
+const PrivacySettingsView = lazy(() => import("./components/privacy/PrivacySettingsView"));
+
+function ViewFallback() {
+  return (
+    <div className="flex-1 flex items-center justify-center p-8 text-slate-400">
+      <Loader2 className="w-5 h-5 animate-spin text-[#1F4E46] dark:text-[#4D9A89]" />
+    </div>
+  );
+}
 
 export default function App() {
   const {
@@ -51,10 +62,21 @@ export default function App() {
   const [editorCollapsed, setEditorCollapsed] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [splashMinDone, setSplashMinDone] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(min-width: 1024px)").matches : true
+  );
 
   useEffect(() => {
-    const t = setTimeout(() => setSplashMinDone(true), 1100);
+    const t = setTimeout(() => setSplashMinDone(true), 300);
     return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
   }, []);
 
   const handleSelectTab = (tab: NavTab) => {
@@ -257,7 +279,9 @@ export default function App() {
                       </div>
                     ) : (
                       <div className="flex-1 overflow-y-auto p-4 sm:p-5 pb-28 lg:pb-8">
-                        <DesignStudioPanel resume={currentResume} />
+                        <Suspense fallback={<ViewFallback />}>
+                          <DesignStudioPanel resume={currentResume} />
+                        </Suspense>
                       </div>
                     )}
                   </section>
@@ -282,11 +306,14 @@ export default function App() {
                     </button>
                   )}
 
-                  <TypstPaperStage
-                    resume={currentResume}
-                    design={currentResume.design || DEFAULT_DESIGN_CONFIG}
-                    onOpenDesign={() => setMobileDesignOpen(true)}
-                  />
+                  <Suspense fallback={<ViewFallback />}>
+                    <TypstPaperStage
+                      resume={currentResume}
+                      design={currentResume.design || DEFAULT_DESIGN_CONFIG}
+                      onOpenDesign={() => setMobileDesignOpen(true)}
+                      paused={mobileStudioPane === "edit" && !isDesktop}
+                    />
+                  </Suspense>
                 </section>
 
                 {/* Mobile Design Studio Bottom Sheet */}
@@ -312,7 +339,9 @@ export default function App() {
                         </button>
                       </div>
                       <div className="flex-1 overflow-y-auto p-5 pb-10">
-                        <DesignStudioPanel resume={currentResume} />
+                        <Suspense fallback={<ViewFallback />}>
+                          <DesignStudioPanel resume={currentResume} />
+                        </Suspense>
                       </div>
                     </div>
                   </div>
@@ -320,10 +349,12 @@ export default function App() {
               </div>
             )}
 
-            {activeTab === "tailor" && <TailorAtsView />}
-            {activeTab === "cover-letter" && <CoverLetterView />}
-            {activeTab === "tracker" && <ApplicationTrackerView />}
-            {activeTab === "privacy" && <PrivacySettingsView />}
+            <Suspense fallback={<ViewFallback />}>
+              {activeTab === "tailor" && <TailorAtsView />}
+              {activeTab === "cover-letter" && <CoverLetterView />}
+              {activeTab === "tracker" && <ApplicationTrackerView />}
+              {activeTab === "privacy" && <PrivacySettingsView />}
+            </Suspense>
           </>
         )}
       </main>

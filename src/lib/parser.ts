@@ -1,10 +1,5 @@
-import * as pdfjsLib from "pdfjs-dist";
-import pdfjsWorker from "pdfjs-dist/build/pdf.worker.mjs?url";
-import mammoth from "mammoth";
-import Tesseract from "tesseract.js";
-
-// Set up the PDF.js worker securely using the bundled worker file
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
+// Heavy parsers (pdfjs-dist, mammoth, tesseract.js) are dynamically imported on demand
+// so initial app boot stays fast on low-end devices.
 
 export async function parseResumeFile(file: File, onProgress?: (msg: string) => void): Promise<string> {
   const fileType = file.name.split(".").pop()?.toLowerCase();
@@ -12,6 +7,11 @@ export async function parseResumeFile(file: File, onProgress?: (msg: string) => 
   if (fileType === "pdf") {
     onProgress?.("Reading PDF file structure...");
     try {
+      const [pdfjsLib, workerMod] = await Promise.all([
+        import("pdfjs-dist"),
+        import("pdfjs-dist/build/pdf.worker.mjs?url"),
+      ]);
+      pdfjsLib.GlobalWorkerOptions.workerSrc = workerMod.default;
       const arrayBuffer = await file.arrayBuffer();
       // Initialize loading task
       const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
@@ -32,6 +32,7 @@ export async function parseResumeFile(file: File, onProgress?: (msg: string) => 
       
       if (!fullText.trim()) {
         onProgress?.("No readable text found. It seems to be a scanned PDF image. Initiating OCR fallback...");
+        const { default: Tesseract } = await import("tesseract.js");
         let ocrText = "";
         for (let i = 1; i <= totalPages; i++) {
           onProgress?.(`Rendering page ${i} of ${totalPages} for OCR scan...`);
@@ -89,8 +90,11 @@ export async function parseResumeFile(file: File, onProgress?: (msg: string) => 
   if (fileType === "docx" || fileType === "doc") {
     onProgress?.("Extracting text from Word document...");
     try {
+      const mammothMod = await import("mammoth");
+      const extractRawText =
+        mammothMod.extractRawText || (mammothMod as any).default?.extractRawText;
       const arrayBuffer = await file.arrayBuffer();
-      const result = await mammoth.extractRawText({ arrayBuffer });
+      const result = await extractRawText({ arrayBuffer });
       if (!result.value.trim()) {
         throw new Error("No text found in Word document.");
       }
@@ -104,6 +108,7 @@ export async function parseResumeFile(file: File, onProgress?: (msg: string) => 
   if (["png", "jpg", "jpeg", "webp"].includes(fileType || "")) {
     onProgress?.("Initializing OCR engine (this may take a few seconds on first run)...");
     try {
+      const { default: Tesseract } = await import("tesseract.js");
       const result = await Tesseract.recognize(
         file,
         "eng",

@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import {
   Award,
   BadgeCheck,
@@ -49,11 +50,24 @@ export default function ResumeEditor() {
     updateResumeData,
     undo,
     redo,
-    past,
-    future,
+    canUndo,
+    canRedo,
     settings,
     addToast,
-  } = useAppStore();
+  } = useAppStore(
+    useShallow((s) => ({
+      currentResume: s.currentResume,
+      activeEditorTab: s.activeEditorTab,
+      setActiveEditorTab: s.setActiveEditorTab,
+      updateResumeData: s.updateResumeData,
+      undo: s.undo,
+      redo: s.redo,
+      canUndo: s.past.length > 0,
+      canRedo: s.future.length > 0,
+      settings: s.settings,
+      addToast: s.addToast,
+    }))
+  );
 
   const [rewritingId, setRewritingId] = useState<string | null>(null);
   const [skillDrafts, setSkillDrafts] = useState<Record<string, string>>({});
@@ -81,6 +95,11 @@ export default function ResumeEditor() {
     };
   }, [sectionMenuOpen]);
 
+  const bulletAudit = useMemo(
+    () => (currentResume ? auditBullets(currentResume.resumeData) : { quantifiedRatio: 0 }),
+    [currentResume?.resumeData]
+  );
+
   // Hook-safe early return AFTER all hooks
   if (!currentResume) return null;
 
@@ -104,7 +123,6 @@ export default function ResumeEditor() {
   };
 
   const data = currentResume.resumeData;
-  const bulletAudit = auditBullets(data);
   const hasGeminiKey = Boolean(
     settings.geminiApiKey?.trim() || settings.geminiApiKeys?.some((k) => k.trim())
   );
@@ -135,7 +153,7 @@ export default function ResumeEditor() {
         <div className="flex items-center gap-1.5">
           <button
             onClick={undo}
-            disabled={past.length === 0}
+            disabled={!canUndo}
             title="Undo (Ctrl+Z)"
             aria-label="Undo"
             className="w-9 h-9 rounded-xl flex items-center justify-center border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-35 cursor-pointer"
@@ -144,7 +162,7 @@ export default function ResumeEditor() {
           </button>
           <button
             onClick={redo}
-            disabled={future.length === 0}
+            disabled={!canRedo}
             title="Redo (Ctrl+Shift+Z)"
             aria-label="Redo"
             className="w-9 h-9 rounded-xl flex items-center justify-center border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-35 cursor-pointer"
@@ -169,10 +187,10 @@ export default function ResumeEditor() {
         </div>
       </div>
 
-      {/* Mobile Liquid Glass Section Dropdown */}
+      {/* Liquid Glass Section Dropdown */}
       <div
         ref={sectionMenuRef}
-        className="lg:hidden relative px-3 py-2.5 border-b border-slate-200/80 dark:border-white/10 shrink-0"
+        className="relative px-3 py-2.5 border-b border-slate-200/80 dark:border-white/10 shrink-0"
       >
         <button
           type="button"
@@ -229,28 +247,6 @@ export default function ResumeEditor() {
             })}
           </div>
         )}
-      </div>
-
-      {/* Horizontal Scrollable Section Chips (Desktop) */}
-      <div className="hidden lg:flex items-center gap-1.5 px-3 py-2.5 overflow-x-auto border-b border-slate-200/80 dark:border-white/10 shrink-0">
-        {SECTIONS.map((sec) => {
-          const Icon = sec.icon;
-          const active = activeEditorTab === sec.id;
-          return (
-            <button
-              key={sec.id}
-              onClick={() => setActiveEditorTab(sec.id)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer min-h-[38px] ${
-                active
-                  ? "bg-[#1F4E46] text-white dark:bg-[#4D9A89] dark:text-[#111110] shadow-xs"
-                  : "bg-stone-100/80 dark:bg-white/6 text-stone-600 dark:text-stone-300 hover:bg-stone-200/80 dark:hover:bg-white/12"
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {sec.label}
-            </button>
-          );
-        })}
       </div>
 
       {/* Form Body */}

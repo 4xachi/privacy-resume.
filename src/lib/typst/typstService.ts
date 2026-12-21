@@ -1,8 +1,3 @@
-import * as pdfjsLib from "pdfjs-dist";
-import pdfjsWorker from "pdfjs-dist/build/pdf.worker.mjs?url";
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
-
 type PendingJob = {
   resolve: (value: any) => void;
   reject: (err: Error) => void;
@@ -89,6 +84,11 @@ class TypstService {
     filename: string,
     photoDataUrl?: string
   ): Promise<void> {
+    const [pdfjsLib, workerMod] = await Promise.all([
+      import("pdfjs-dist"),
+      import("pdfjs-dist/build/pdf.worker.mjs?url"),
+    ]);
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerMod.default;
     const pdfBytes = await this.compileToPdf(mainContent, photoDataUrl);
     const blob = new Blob([pdfBytes], { type: "application/pdf" });
     const url = URL.createObjectURL(blob);
@@ -111,6 +111,11 @@ class TypstService {
     photoDataUrl?: string,
     scale = 2.5
   ): Promise<void> {
+    const [pdfjsLib, workerMod] = await Promise.all([
+      import("pdfjs-dist"),
+      import("pdfjs-dist/build/pdf.worker.mjs?url"),
+    ]);
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerMod.default;
     const pdfBytes = await this.compileToPdf(mainContent, photoDataUrl);
     const pdf = await pdfjsLib.getDocument({ data: pdfBytes }).promise;
     const pageCanvases: HTMLCanvasElement[] = [];
