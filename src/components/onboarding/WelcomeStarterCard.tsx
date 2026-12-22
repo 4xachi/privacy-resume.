@@ -205,10 +205,10 @@ export default function WelcomeStarterCard({
                           : "text-[1.1rem] font-bold tracking-tight"
                     }`}
                   >
-                    Jordan Lee
+                    DevJ Estrada
                   </div>
                   <div className="text-[11px] text-stone-600 mt-0.5">
-                    Customer Support Specialist, Manila
+                    Software Developer, Manila
                   </div>
                 </div>
 
@@ -230,7 +230,7 @@ export default function WelcomeStarterCard({
                     >
                       <div className="text-[10px] font-semibold text-stone-500">Summary</div>
                       <p className="text-[11px] leading-snug text-stone-700 mt-0.5">
-                        Clear communicator handling live chat queues and onboarding new support associates.
+                        Full-stack developer building fast, accessible web apps and local-first tools.
                       </p>
                     </button>
 
@@ -246,11 +246,11 @@ export default function WelcomeStarterCard({
                         <span className="text-[10px] text-stone-400 tabular-nums">2023–2026</span>
                       </div>
                       <div className="text-[11px] font-semibold text-stone-900 mt-0.5">
-                        Support Associate, HelpDesk Co
+                        Software Developer, Studio Labs
                       </div>
                       <ul className="mt-1 space-y-0.5 text-[10.5px] leading-snug text-stone-700 list-disc pl-3.5">
-                        <li>Resolved email and live chat billing inquiries.</li>
-                        <li>Trained two incoming team members on workflows.</li>
+                        <li>Built responsive React and TypeScript interfaces.</li>
+                        <li>Shipped REST APIs and automated CI test suites.</li>
                       </ul>
                     </button>
                   </div>
@@ -264,7 +264,7 @@ export default function WelcomeStarterCard({
                   >
                     <div className="text-[10px] font-semibold text-stone-500">Skills</div>
                     <div className="mt-1 flex flex-wrap gap-1.5">
-                      {["Zendesk", "Live chat", "Troubleshooting", "Writing"].map((skill) => (
+                      {["TypeScript", "React", "Node.js", "PostgreSQL"].map((skill) => (
                         <span
                           key={skill}
                           className="text-[10px] text-stone-700 bg-stone-100 px-2 py-0.5 rounded-md"
