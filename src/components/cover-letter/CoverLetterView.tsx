@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Download, FileText, Loader2, Sparkles } from "lucide-react";
+import { Download, FileText, Loader2 } from "lucide-react";
 import { useAppStore } from "../../lib/store";
 import { createDefaultCoverLetter, DEFAULT_DESIGN_CONFIG, slugifyFilename } from "../../lib/utils";
 import { buildCoverLetterTypst } from "../../lib/typst/templates";
@@ -162,10 +162,8 @@ export default function CoverLetterView() {
             disabled={isGenerating}
             className="w-full py-2 rounded-xl bg-[#1F4E46] hover:bg-[#183F38] dark:bg-[#4D9A89] dark:text-[#111110] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            {isGenerating ? (
+            {isGenerating && (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <Sparkles className="w-3.5 h-3.5" />
             )}
             {hasGeminiKey ? "Draft with Gemini AI" : "Generate Structured Template"}
           </button>

@@ -45,13 +45,11 @@ function AnimatedCounter({
   delay,
   suffix = "",
   reduced,
-  jitter = 0,
 }: {
   to: number;
   delay: number;
   suffix?: string;
   reduced: boolean;
-  jitter?: number;
 }) {
   const [display, setDisplay] = useState(reduced ? to : 0);
 
@@ -68,23 +66,8 @@ function AnimatedCounter({
       onUpdate: (latest) => setDisplay(Math.round(latest)),
     });
 
-    let intervalId: ReturnType<typeof setInterval> | undefined;
-    if (jitter > 0) {
-      const startJitter = setTimeout(() => {
-        intervalId = setInterval(() => {
-          const offset = Math.round((Math.random() * 2 - 1) * jitter);
-          setDisplay(to + offset);
-        }, 4200);
-      }, (delay + 1.4) * 1000);
-      return () => {
-        controls.stop();
-        clearTimeout(startJitter);
-        if (intervalId) clearInterval(intervalId);
-      };
-    }
-
     return () => controls.stop();
-  }, [to, delay, reduced, jitter]);
+  }, [to, delay, reduced]);
 
   return (
     <span className="tabular-nums">
@@ -181,7 +164,7 @@ export default function WelcomeStarterCard({
       onPointerLeave={handleStagePointerLeave}
       aria-label="Privacy CV welcome studio"
       style={{ perspective: "1200px", transformStyle: "preserve-3d" }}
-      className="relative overflow-hidden rounded-[32px] px-6 sm:px-10 lg:px-14 pt-6 sm:pt-8 pb-10 sm:pb-12 shadow-[0_32px_90px_-28px_rgba(15,23,42,0.55)]"
+      className="relative overflow-hidden rounded-2xl px-6 sm:px-10 lg:px-14 pt-6 sm:pt-8 pb-10 sm:pb-12 shadow-[0_32px_90px_-28px_rgba(15,23,42,0.55)]"
     >
       {/* Layer 1: Multi-stop atmospheric horizon backdrop with counter-shift parallax */}
       <motion.div
@@ -301,7 +284,7 @@ export default function WelcomeStarterCard({
             onClick={onStartStarterPack}
             className="tactile-btn h-[54px] px-8 rounded-full bg-[#F8FAFC] hover:bg-white text-[#0F172A] text-[1.05rem] font-semibold shadow-[0_18px_42px_-12px_rgba(15,23,42,0.58)] cursor-pointer"
           >
-            Build Your Starter Pack
+            Build starter pack
           </button>
 
           <button
@@ -338,7 +321,7 @@ export default function WelcomeStarterCard({
           delay: delays.card,
           ease: EASE_OUT_EXPO,
         }}
-        className="relative z-10 mt-14 sm:mt-16 max-w-4xl mx-auto rounded-[28px] bg-[rgba(15,20,28,0.82)] backdrop-blur-md p-7 sm:p-9 shadow-[0_32px_80px_-18px_rgba(15,23,42,0.68)] overflow-hidden"
+        className="relative z-10 mt-14 sm:mt-16 max-w-4xl mx-auto rounded-xl bg-[rgba(15,20,28,0.82)] backdrop-blur-md p-7 sm:p-9 shadow-[0_32px_80px_-18px_rgba(15,23,42,0.68)] overflow-hidden"
       >
         {/* Dynamic specular light reflection along the top edge */}
         <motion.div
@@ -356,7 +339,6 @@ export default function WelcomeStarterCard({
                 to={94}
                 delay={delays.card}
                 reduced={prefersReducedMotion}
-                jitter={1}
               />
               <span className="text-base font-normal text-[#F8FAFC]/45 ml-1">/100</span>
             </p>
@@ -382,7 +364,6 @@ export default function WelcomeStarterCard({
                 delay={delays.card + 0.16}
                 suffix="ms"
                 reduced={prefersReducedMotion}
-                jitter={4}
               />
             </p>
           </div>

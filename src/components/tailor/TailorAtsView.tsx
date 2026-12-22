@@ -4,8 +4,6 @@ import {
   CheckCircle2,
   Copy,
   Loader2,
-  Sparkles,
-  Target,
 } from "lucide-react";
 import { useAppStore } from "../../lib/store";
 import { analyzeJobMatchOffline, analyzeResumeOffline } from "../../lib/atsEngine";
@@ -85,9 +83,8 @@ export default function TailorAtsView() {
       <div className="w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 pb-28 lg:pb-10 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <Target className="w-6 h-6 text-[#1F4E46] dark:text-[#4D9A89]" />
-            Job Tailoring & ATS Keyword Heatmap
+          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+            Job Tailoring &amp; ATS Keyword Heatmap
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
             Works 100% offline with instant keyword gap analysis — plus optional Gemini BYOK rewriting.
@@ -138,10 +135,8 @@ export default function TailorAtsView() {
               disabled={!hasGeminiKey || isTailoring || !jobDescription.trim()}
               className="px-4 py-2.5 rounded-xl bg-[#1F4E46] dark:bg-[#4D9A89] dark:text-[#111110] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-45 cursor-pointer"
             >
-              {isTailoring ? (
+              {isTailoring && (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Sparkles className="w-3.5 h-3.5" />
               )}
               {hasGeminiKey
                 ? isTailoring

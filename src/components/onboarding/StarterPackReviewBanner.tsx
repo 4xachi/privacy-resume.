@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Check, CheckCircle2, Sparkles, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 
 interface StarterPackReviewBannerProps {
   onDismiss: () => void;
@@ -30,28 +30,21 @@ export default function StarterPackReviewBanner({ onDismiss }: StarterPackReview
       initial={prefersReducedMotion ? false : { opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className={`mx-3 mt-3 mb-1 rounded-2xl border p-3 text-xs transition-colors duration-200 ${
+      className={`mx-3 mt-3 mb-1 rounded-xl border p-3 text-xs transition-colors duration-200 ${
         allDone
           ? "border-emerald-500/35 bg-emerald-50/90 dark:bg-emerald-950/35 text-emerald-950 dark:text-emerald-100"
           : "border-[#1F4E46]/25 dark:border-[#4D9A89]/30 bg-[#F1F6F4] dark:bg-[#162320] text-stone-800 dark:text-stone-100"
       }`}
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-1.5 font-bold text-[#1F4E46] dark:text-[#7CC5B4]">
-          {allDone ? (
-            <Sparkles className="w-4 h-4 shrink-0" />
-          ) : (
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-          )}
-          <span>
-            {allDone
-              ? "All set! Ready to export PDF."
-              : "Starter Pack ready — review & edit"}
-          </span>
-        </div>
+        <span className="font-bold text-[#1F4E46] dark:text-[#7CC5B4]">
+          {allDone
+            ? "All set! Ready to export PDF."
+            : "Starter Pack ready — review & edit"}
+        </span>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/80 dark:bg-white/10 text-stone-600 dark:text-stone-300">
+          <span className="font-mono text-[10px] font-bold tabular-nums px-1.5 py-0.5 rounded-md bg-white/80 dark:bg-white/10 text-stone-600 dark:text-stone-300">
             {checkedCount}/{REVIEW_ITEMS.length}
           </span>
           <button

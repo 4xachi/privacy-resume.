@@ -1,15 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Plus,
-  ShieldCheck,
-  Sparkles,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Check, Trash2, X } from "lucide-react";
 import { TemplateId } from "../../types";
 import {
   EXPERIENCE_LEVEL_OPTIONS,
@@ -202,23 +193,20 @@ export default function StarterPackWizard({
           onClose();
         }
       }}
-      className="starter-dialog m-auto w-[min(94vw,648px)] max-h-[90dvh] rounded-3xl border border-stone-200/90 dark:border-white/15 bg-[var(--surface)] text-stone-900 dark:text-stone-100 shadow-2xl p-0 overflow-hidden"
+      className="starter-dialog m-auto w-[min(94vw,648px)] max-h-[90dvh] rounded-2xl border border-stone-200/90 dark:border-white/15 bg-[var(--surface)] text-stone-900 dark:text-stone-100 shadow-2xl p-0 overflow-hidden"
     >
       <div className="flex flex-col max-h-[90dvh]">
         {/* Header */}
         <div className="px-5 pt-4 pb-3 border-b border-stone-200/80 dark:border-white/10 space-y-3 shrink-0">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#1F4E46] dark:text-[#4D9A89]" />
-                <h2 id="starter-pack-title" className="text-base font-extrabold tracking-tight">
-                  Build Your Starter Pack
-                </h2>
-              </div>
-              <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
+              <h2 id="starter-pack-title" className="text-base font-extrabold tracking-tight">
+                Build a starter resume
+              </h2>
+              <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5 tabular-nums">
                 {isGenerating
-                  ? "Crafting your editable draft..."
-                  : `Step ${step} of ${TOTAL_STEPS} — plain English is totally fine`}
+                  ? "Drafting your resume..."
+                  : `Step ${step} of ${TOTAL_STEPS} · Plain English works fine`}
               </p>
             </div>
             <button
@@ -298,9 +286,9 @@ export default function StarterPackWizard({
                   />
                   <div
                     aria-hidden="true"
-                    className="drafting-orb-core relative w-16 h-16 rounded-full bg-gradient-to-br from-[#1F4E46] via-[#2F7366] to-[#9A5B3C] dark:from-[#4D9A89] dark:via-[#2C6B5E] dark:to-[#D4956A] shadow-lg flex items-center justify-center text-white"
+                    className="drafting-orb-core relative w-16 h-16 rounded-full bg-gradient-to-br from-[#1F4E46] via-[#2F7366] to-[#9A5B3C] dark:from-[#4D9A89] dark:via-[#2C6B5E] dark:to-[#D4956A] shadow-lg flex items-center justify-center"
                   >
-                    <Sparkles className="w-6 h-6" />
+                    <span className="w-4 h-4 rounded-full bg-white/85" />
                   </div>
                 </div>
 
@@ -524,7 +512,7 @@ export default function StarterPackWizard({
                         onClick={() => setExperiences((prev) => [...prev, { ...EMPTY_EXP }])}
                         className="tactile-btn w-full py-2.5 rounded-2xl border border-dashed border-stone-300 dark:border-white/20 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-white/5 flex items-center justify-center gap-1.5 cursor-pointer"
                       >
-                        <Plus className="w-4 h-4" /> Add a second experience or project
+                        Add a second experience or project
                       </button>
                     )}
                   </div>
@@ -704,13 +692,10 @@ export default function StarterPackWizard({
                     </div>
 
                     <div className="rounded-2xl p-3 bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10 space-y-1">
-                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#1F4E46] dark:text-[#7CC5B4]">
-                        <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                        <span>
-                          {quota.remaining}/{quota.limit} free AI drafts left today — instant local
-                          fallback always available
-                        </span>
-                      </div>
+                      <p className="text-[11px] font-bold text-[#1F4E46] dark:text-[#7CC5B4] tabular-nums">
+                        {quota.remaining}/{quota.limit} free drafts left today · instant local
+                        fallback always available
+                      </p>
                       <p className="text-[11px] text-stone-500 dark:text-stone-400">
                         Answers are sent once to a free open-source model to polish wording and are
                         never stored. No API key needed.
@@ -731,7 +716,7 @@ export default function StarterPackWizard({
             onClick={() => goToStep(step - 1)}
             className="tactile-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-200/60 dark:hover:bg-white/10 flex items-center gap-1.5 cursor-pointer disabled:opacity-35"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back
+            Back
           </button>
 
           <div className="flex items-center gap-2">
@@ -752,7 +737,7 @@ export default function StarterPackWizard({
                 onClick={() => goToStep(step + 1)}
                 className="tactile-btn px-4 py-2 rounded-xl bg-[#1F4E46] hover:bg-[#183F38] dark:bg-[#4D9A89] dark:text-[#111110] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
               >
-                Next <ArrowRight className="w-3.5 h-3.5" />
+                Next
               </button>
             ) : (
               <button
@@ -761,7 +746,6 @@ export default function StarterPackWizard({
                 onClick={handleGenerate}
                 className="tactile-btn px-4 py-2 rounded-xl bg-[#1F4E46] hover:bg-[#183F38] dark:bg-[#4D9A89] dark:text-[#111110] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
-                <Sparkles className="w-3.5 h-3.5" />
                 {isGenerating ? "Drafting..." : "Build Starter Pack"}
               </button>
             )}

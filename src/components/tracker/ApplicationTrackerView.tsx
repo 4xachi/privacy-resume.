@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Briefcase, ExternalLink, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, Plus, Trash2 } from "lucide-react";
 import { useAppStore } from "../../lib/store";
 import { ApplicationStatus } from "../../types";
 import { sanitizeUrl } from "../../lib/utils";
@@ -54,8 +54,7 @@ export default function ApplicationTrackerView() {
     <div className="h-full w-full overflow-y-auto overflow-x-hidden">
       <div className="w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 pb-28 lg:pb-10 space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-          <Briefcase className="w-6 h-6 text-[#1F4E46] dark:text-[#4D9A89]" />
+        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
           Local Application Tracker
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400">

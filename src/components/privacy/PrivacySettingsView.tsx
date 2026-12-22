@@ -1,13 +1,8 @@
 import React, { useState } from "react";
 import {
-  CheckCircle2,
   Eye,
   EyeOff,
-  HardDrive,
-  KeyRound,
   Loader2,
-  ShieldCheck,
-  Trash2,
 } from "lucide-react";
 import { useAppStore } from "../../lib/store";
 import { validateApiKey } from "../../lib/gemini";
@@ -62,9 +57,8 @@ export default function PrivacySettingsView() {
     <div className="h-full w-full overflow-y-auto overflow-x-hidden">
       <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 lg:p-8 pb-28 lg:pb-10 space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-          <ShieldCheck className="w-6 h-6 text-emerald-600" />
-          Privacy & BYOK AI Settings
+        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+          Privacy &amp; BYOK AI Settings
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400">
           Zero intermediary servers. Your resumes, PDFs, and API keys stay strictly on your device.
@@ -74,8 +68,8 @@ export default function PrivacySettingsView() {
       {/* Zero-Server Architecture Guarantees */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div className="p-4 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/50 bg-emerald-50/60 dark:bg-emerald-950/20 space-y-1">
-          <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4" /> Local Typst WASM
+          <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+            Local Typst WASM
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400">
             PDFs compile inside your browser Web Worker. Zero server rendering.
@@ -83,17 +77,17 @@ export default function PrivacySettingsView() {
         </div>
 
         <div className="p-4 rounded-2xl border border-blue-200/80 dark:border-blue-900/50 bg-blue-50/60 dark:bg-blue-950/20 space-y-1">
-          <div className="text-xs font-bold text-blue-700 dark:text-blue-300 flex items-center gap-1.5">
-            <HardDrive className="w-4 h-4" /> IndexedDB Vault
+          <div className="text-xs font-bold text-blue-700 dark:text-blue-300">
+            IndexedDB Vault
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            {resumes.length} resume(s) & {applications.length} tracked application(s) stored locally.
+            {resumes.length} resume(s) &amp; {applications.length} tracked application(s) stored locally.
           </p>
         </div>
 
         <div className="p-4 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/60 space-y-1">
-          <div className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-            <KeyRound className="w-4 h-4 text-amber-500" /> Direct BYOK
+          <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
+            Direct BYOK
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400">
             Optional AI features call Google Gemini directly from your browser.
@@ -177,9 +171,9 @@ export default function PrivacySettingsView() {
         ) : (
           <button
             onClick={() => setConfirmWipe(true)}
-            className="px-4 py-2 rounded-xl border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-bold cursor-pointer"
           >
-            <Trash2 className="w-3.5 h-3.5" /> Wipe Local Data
+            Wipe Local Data
           </button>
         )}
       </div>

@@ -7,7 +7,7 @@ import {
   HelpCircle,
   Moon,
   ShieldCheck,
-  Sparkles,
+  SlidersHorizontal,
   Sun,
   Monitor,
   WifiOff,
@@ -36,10 +36,10 @@ const TOUR_ANCHORS: Partial<Record<NavTab, string>> = {
 const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<any>; requiresResume?: boolean }[] = [
   { id: "dashboard", label: "Resumes", icon: FolderKanban },
   { id: "studio", label: "Studio", icon: FileEdit, requiresResume: true },
-  { id: "tailor", label: "Tailor & ATS", icon: Sparkles, requiresResume: true },
-  { id: "cover-letter", label: "Cover Letter", icon: FileText, requiresResume: true },
+  { id: "tailor", label: "Tailor", icon: SlidersHorizontal, requiresResume: true },
+  { id: "cover-letter", label: "Letter", icon: FileText, requiresResume: true },
   { id: "tracker", label: "Tracker", icon: Briefcase },
-  { id: "privacy", label: "Privacy & Keys", icon: ShieldCheck },
+  { id: "privacy", label: "Privacy", icon: ShieldCheck },
 ];
 
 export default function DesktopRail({
@@ -57,7 +57,7 @@ export default function DesktopRail({
   return (
     <aside
       aria-label="Primary navigation"
-      className="hidden lg:flex flex-col items-center justify-between w-[76px] shrink-0 py-4 px-2 my-3 ml-3 rounded-3xl liquid-glass select-none z-30"
+      className="hidden lg:flex flex-col items-center justify-between w-[76px] shrink-0 py-4 px-2 my-3 ml-3 rounded-2xl liquid-glass select-none z-30"
     >
       <div className="flex flex-col items-center gap-4 w-full">
         <button
@@ -86,7 +86,7 @@ export default function DesktopRail({
                     ? ({ anchorName: TOUR_ANCHORS[item.id] } as React.CSSProperties)
                     : undefined
                 }
-                className={`group flex flex-col items-center justify-center w-full py-2.5 px-1 rounded-2xl text-[10px] font-semibold transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
+                className={`group flex flex-col items-center justify-center w-full py-2.5 px-1 rounded-xl text-[10px] font-semibold transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
                   active
                     ? "bg-[#1F4E46] text-white dark:bg-[#4D9A89] dark:text-[#111110] shadow-md"
                     : "text-stone-600 dark:text-stone-300 hover:bg-stone-900/5 dark:hover:bg-white/10"
@@ -121,7 +121,7 @@ export default function DesktopRail({
           onClick={onStartTour}
           title="Quick Website Guide"
           aria-label="Open quick website guide"
-          className="flex flex-col items-center justify-center w-full py-2 rounded-2xl text-[10px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/10 cursor-pointer transition-colors"
+          className="flex flex-col items-center justify-center w-full py-2 rounded-xl text-[10px] font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-900/5 dark:hover:bg-white/10 cursor-pointer transition-colors"
         >
           <HelpCircle className="w-4 h-4 mb-0.5" />
           <span>Guide</span>
@@ -131,7 +131,7 @@ export default function DesktopRail({
           onClick={onCycleTheme}
           title={`Theme: ${themeLabel} (click to switch)`}
           aria-label={`Switch theme, current: ${themeLabel}`}
-          className="flex flex-col items-center justify-center w-full py-2 rounded-2xl text-[10px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/10 cursor-pointer transition-colors"
+          className="flex flex-col items-center justify-center w-full py-2 rounded-xl text-[10px] font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-900/5 dark:hover:bg-white/10 cursor-pointer transition-colors"
         >
           <ThemeIcon className="w-4 h-4 mb-0.5" />
           <span>{themeLabel}</span>

@@ -14,7 +14,6 @@ import {
   Heart,
   Plus,
   Redo2,
-  Sparkles,
   Trash2,
   Undo2,
   User,
@@ -578,8 +577,7 @@ export default function ResumeEditor() {
                         }
                         className="text-[11px] font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1 hover:underline cursor-pointer disabled:opacity-50"
                       >
-                        <Sparkles className="w-3 h-3" />
-                        {rewritingId === item.id ? "Polishing..." : "AI Polish Bullets"}
+                        {rewritingId === item.id ? "Polishing..." : "Polish Bullets"}
                       </button>
                     )}
                   </div>

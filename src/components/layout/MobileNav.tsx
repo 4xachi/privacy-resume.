@@ -10,7 +10,7 @@ import {
   Menu,
   Moon,
   ShieldCheck,
-  Sparkles,
+  SlidersHorizontal,
   Sun,
   Monitor,
   X,
@@ -85,44 +85,44 @@ export default function MobileNav({
                 onClick={() => handleOpenDrawerTab("tailor")}
                 className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-white/10 text-left min-h-[52px] disabled:opacity-40"
               >
-                <Sparkles className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
+                <SlidersHorizontal className="w-5 h-5 text-[#1F4E46] dark:text-[#4D9A89] shrink-0" />
                 <div>
-                  <div className="text-xs font-bold text-slate-900 dark:text-white">Tailor & ATS</div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">JD Keyword Match</div>
+                  <div className="text-xs font-bold text-stone-900 dark:text-white">Tailor &amp; ATS</div>
+                  <div className="text-[11px] text-stone-500 dark:text-stone-400">Keyword match</div>
                 </div>
               </button>
 
               <button
                 disabled={!hasActiveResume}
                 onClick={() => handleOpenDrawerTab("cover-letter")}
-                className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-white/10 text-left min-h-[52px] disabled:opacity-40"
+                className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-white/85 dark:bg-stone-800/80 border border-stone-200/80 dark:border-white/10 text-left min-h-[52px] disabled:opacity-40"
               >
-                <FileText className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <FileText className="w-5 h-5 text-[#1F4E46] dark:text-[#4D9A89] shrink-0" />
                 <div>
-                  <div className="text-xs font-bold text-slate-900 dark:text-white">Cover Letter</div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">Matching PDF</div>
+                  <div className="text-xs font-bold text-stone-900 dark:text-white">Cover letter</div>
+                  <div className="text-[11px] text-stone-500 dark:text-stone-400">Matching PDF</div>
                 </div>
               </button>
 
               <button
                 onClick={() => handleOpenDrawerTab("tracker")}
-                className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-white/10 text-left min-h-[52px]"
+                className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-white/85 dark:bg-stone-800/80 border border-stone-200/80 dark:border-white/10 text-left min-h-[52px]"
               >
-                <Briefcase className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                <Briefcase className="w-5 h-5 text-[#9A5B3C] dark:text-[#D4956A] shrink-0" />
                 <div>
-                  <div className="text-xs font-bold text-slate-900 dark:text-white">Job Tracker</div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">Applications</div>
+                  <div className="text-xs font-bold text-stone-900 dark:text-white">Job tracker</div>
+                  <div className="text-[11px] text-stone-500 dark:text-stone-400">Applications</div>
                 </div>
               </button>
 
               <button
                 onClick={() => handleOpenDrawerTab("privacy")}
-                className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-white/10 text-left min-h-[52px]"
+                className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-white/85 dark:bg-stone-800/80 border border-stone-200/80 dark:border-white/10 text-left min-h-[52px]"
               >
-                <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <ShieldCheck className="w-5 h-5 text-[#1F4E46] dark:text-[#4D9A89] shrink-0" />
                 <div>
-                  <div className="text-xs font-bold text-slate-900 dark:text-white">Privacy & Keys</div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">BYOK & Backup</div>
+                  <div className="text-xs font-bold text-stone-900 dark:text-white">Privacy</div>
+                  <div className="text-[11px] text-stone-500 dark:text-stone-400">Keys &amp; backup</div>
                 </div>
               </button>
             </div>

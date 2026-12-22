@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, Compass, X } from "lucide-react";
+import { X } from "lucide-react";
 
 interface AppGuideTourProps {
   open: boolean;
@@ -92,16 +92,13 @@ export default function AppGuideTour({ open, onClose }: AppGuideTourProps) {
       aria-modal="false"
       aria-labelledby="app-guide-title"
       style={{ positionAnchor: current.anchorName } as React.CSSProperties}
-      className="app-guide-popover has-anchor w-[min(92vw,348px)] rounded-3xl border border-stone-200/90 dark:border-white/15 bg-[var(--surface)]/95 backdrop-blur-md text-stone-900 dark:text-stone-100 shadow-2xl p-4 z-50"
+      className="app-guide-popover has-anchor w-[min(92vw,348px)] rounded-2xl border border-stone-200/90 dark:border-white/15 bg-[var(--surface)]/95 backdrop-blur-md text-stone-900 dark:text-stone-100 shadow-2xl p-4 z-50"
       {...({ popover: "manual" } as Record<string, string>)}
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#9A5B3C] dark:text-[#D4956A]">
-          <Compass className="w-3.5 h-3.5" />
-          <span>
-            Quick Tour ({stepIndex + 1}/{TOUR_STEPS.length})
-          </span>
-        </div>
+        <span className="text-[11px] font-bold text-[#9A5B3C] dark:text-[#D4956A] tabular-nums">
+          Quick tour · {stepIndex + 1}/{TOUR_STEPS.length}
+        </span>
         <button
           type="button"
           onClick={onClose}
@@ -158,7 +155,7 @@ export default function AppGuideTour({ open, onClose }: AppGuideTourProps) {
           onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
           className="tactile-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center gap-1 cursor-pointer disabled:opacity-35"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back
+          Back
         </button>
 
         <div className="flex items-center gap-1.5">
@@ -178,7 +175,6 @@ export default function AppGuideTour({ open, onClose }: AppGuideTourProps) {
             className="tactile-btn px-3.5 py-1.5 rounded-xl bg-[#1F4E46] hover:bg-[#183F38] dark:bg-[#4D9A89] dark:text-[#111110] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
           >
             {isLast ? "Got it" : "Next"}
-            {!isLast && <ArrowRight className="w-3.5 h-3.5" />}
           </button>
         </div>
       </div>
