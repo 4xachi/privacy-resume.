@@ -182,7 +182,7 @@ async function callGeminiDirect(params: {
 }) {
   const keys = getAllKeys(params.overrideKey);
   if (keys.length === 0) {
-    throw new Error("Add your Gemini API key in Privacy & Keys to use AI generation.");
+    throw new Error("Add your Gemini API key in Privacy to use AI generation.");
   }
 
   const preferred = useAppStore.getState().settings.preferredModel || "gemini-2.5-flash";

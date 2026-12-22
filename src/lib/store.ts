@@ -243,7 +243,8 @@ interface AppState {
 
 const initialTheme: ThemeMode =
   (typeof localStorage !== "undefined" &&
-    (localStorage.getItem("privacy_cv_theme") as ThemeMode)) ||
+    ((localStorage.getItem("devj_cv_theme") ||
+      localStorage.getItem("privacy_cv_theme")) as ThemeMode)) ||
   "light";
 applyThemeToDom(initialTheme);
 
@@ -285,7 +286,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setTheme: (theme) => {
     if (typeof localStorage !== "undefined") {
-      localStorage.setItem("privacy_cv_theme", theme);
+      localStorage.setItem("devj_cv_theme", theme);
     }
     applyThemeToDom(theme);
     set({ theme });

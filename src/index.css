@@ -36,6 +36,7 @@
 @layer base {
   html,
   body {
+    overflow-x: clip;
     background-color: var(--canvas-bg);
     color: var(--ink);
     font-family: var(--font-sans);
@@ -219,19 +220,6 @@ dialog.starter-dialog[open]::backdrop {
   .tactile-btn:active:not(:disabled) {
     transform: scale(0.97);
   }
-}
-
-/* Editorial multi-stop atmospheric horizon backdrop */
-.editorial-horizon-bg {
-  background: linear-gradient(
-    180deg,
-    #0f172a 0%,
-    #1e293b 26%,
-    #3b5278 52%,
-    #5e769c 68%,
-    #c87d55 86%,
-    #dda17a 100%
-  );
 }
 
 @keyframes drafting-orb-pulse {

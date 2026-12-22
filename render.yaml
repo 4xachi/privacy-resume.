@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: privacy-cv
+    name: devj-cv
     runtime: static
     buildCommand: npm install && npm run build
     staticPublishPath: ./dist

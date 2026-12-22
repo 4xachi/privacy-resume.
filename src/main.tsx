@@ -22,14 +22,16 @@ if ("serviceWorker" in navigator) {
             .keys()
             .then((keys) =>
               Promise.all(
-                keys.filter((k) => k.startsWith("privacy-cv-")).map((k) => caches.delete(k))
+                keys
+                  .filter((k) => k.startsWith("devj-cv-") || k.startsWith("privacy-cv-"))
+                  .map((k) => caches.delete(k))
               )
             )
         : Promise.resolve(),
     ])
       .then(() => {
-        if (hadController && !sessionStorage.getItem("privacy_cv_sw_cleared")) {
-          sessionStorage.setItem("privacy_cv_sw_cleared", "1");
+        if (hadController && !sessionStorage.getItem("devj_cv_sw_cleared")) {
+          sessionStorage.setItem("devj_cv_sw_cleared", "1");
           window.location.reload();
         }
       })

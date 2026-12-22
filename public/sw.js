@@ -1,4 +1,4 @@
-const CACHE_NAME = "privacy-cv-v3-cache";
+const CACHE_NAME = "devj-cv-v4-cache";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
