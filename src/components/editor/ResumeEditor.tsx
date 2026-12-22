@@ -73,6 +73,7 @@ export default function ResumeEditor() {
   const [sectionMenuOpen, setSectionMenuOpen] = useState(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const sectionMenuRef = useRef<HTMLDivElement>(null);
+  const sectionTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!sectionMenuOpen) return;
@@ -82,7 +83,10 @@ export default function ResumeEditor() {
       }
     };
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSectionMenuOpen(false);
+      if (e.key === "Escape") {
+        setSectionMenuOpen(false);
+        sectionTriggerRef.current?.focus();
+      }
     };
     document.addEventListener("mousedown", handleOutside);
     document.addEventListener("touchstart", handleOutside);
@@ -102,8 +106,36 @@ export default function ResumeEditor() {
   // Hook-safe early return AFTER all hooks
   if (!currentResume) return null;
 
-  const activeSection = SECTIONS.find((s) => s.id === activeEditorTab) || SECTIONS[0];
+  const activeSectionIndex = Math.max(
+    0,
+    SECTIONS.findIndex((s) => s.id === activeEditorTab)
+  );
+  const activeSection = SECTIONS[activeSectionIndex];
   const ActiveSectionIcon = activeSection.icon;
+
+  const getSectionCount = (id: string): number => {
+    const rd = currentResume.resumeData;
+    switch (id) {
+      case "experience":
+        return rd.experience.length;
+      case "education":
+        return rd.education.length;
+      case "skills":
+        return rd.skills.reduce((sum, g) => sum + g.skills.length, 0);
+      case "projects":
+        return rd.projects.length;
+      case "certifications":
+        return rd.certifications.length;
+      case "awards":
+        return rd.awards.length;
+      case "languages":
+        return rd.languages.length;
+      case "volunteer":
+        return rd.volunteer.length;
+      default:
+        return 0;
+    }
+  };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -186,27 +218,45 @@ export default function ResumeEditor() {
         </div>
       </div>
 
-      {/* Liquid Glass Section Dropdown */}
+      {/* Unmistakable Section Select Dropdown */}
       <div
         ref={sectionMenuRef}
-        className="relative px-3 py-2.5 border-b border-slate-200/80 dark:border-white/10 shrink-0"
+        className="relative px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--surface)] shrink-0"
       >
+        <div className="flex items-center justify-between mb-1.5 px-0.5">
+          <span
+            id="editing-section-label"
+            className="text-[11px] font-medium text-[var(--ink-muted)]"
+          >
+            Editing section
+          </span>
+          <span className="text-[11px] font-medium text-[var(--ink-muted)] tabular-nums">
+            {activeSectionIndex + 1} of {SECTIONS.length}
+          </span>
+        </div>
+
         <button
+          ref={sectionTriggerRef}
           type="button"
           onClick={() => setSectionMenuOpen((open) => !open)}
           aria-haspopup="listbox"
           aria-expanded={sectionMenuOpen}
-          aria-label="Select resume section"
-          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-2xl liquid-glass-pill liquid-glass-refract text-xs font-semibold text-stone-900 dark:text-stone-100 min-h-[44px] transition-all cursor-pointer"
+          aria-labelledby="editing-section-label editing-section-value"
+          className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--surface)] border border-stone-300 dark:border-white/20 hover:border-[#1F4E46]/65 dark:hover:border-[#4D9A89]/70 text-left shadow-xs min-h-[44px] transition-colors cursor-pointer"
         >
-          <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1F4E46] text-white dark:bg-[#4D9A89] dark:text-[#111110] shadow-xs">
-            <ActiveSectionIcon className="w-3.5 h-3.5" />
-            {activeSection.label}
+          <span
+            id="editing-section-value"
+            className="flex items-center gap-2.5 min-w-0 text-sm font-semibold text-[var(--ink)]"
+          >
+            <ActiveSectionIcon className="w-4 h-4 shrink-0 text-[#1F4E46] dark:text-[#4D9A89]" />
+            <span className="truncate">{activeSection.label}</span>
           </span>
-          <span className="flex items-center gap-1.5 pr-1 text-[11px] font-medium text-stone-500 dark:text-stone-400">
-            Section
+          <span className="flex items-center gap-2 pl-3 border-l border-[var(--border-subtle)] shrink-0 text-[var(--ink)]">
+            <span className="hidden sm:inline text-xs font-medium text-[var(--ink-muted)]">
+              Switch
+            </span>
             <ChevronDown
-              className={`w-4 h-4 transition-transform ${sectionMenuOpen ? "rotate-180" : ""}`}
+              className={`w-4 h-4 transition-transform duration-150 ${sectionMenuOpen ? "rotate-180" : ""}`}
             />
           </span>
         </button>
@@ -215,11 +265,12 @@ export default function ResumeEditor() {
           <div
             role="listbox"
             aria-label="Resume sections"
-            className="absolute left-3 right-3 top-[calc(100%-4px)] z-40 rounded-2xl liquid-glass liquid-glass-refract p-1.5 space-y-0.5 max-h-[60vh] overflow-y-auto"
+            className="absolute left-4 right-4 top-[calc(100%-6px)] z-40 rounded-xl bg-[var(--surface)] border border-stone-200 dark:border-white/15 shadow-xl p-1.5 space-y-0.5 max-h-[60vh] overflow-y-auto"
           >
             {SECTIONS.map((sec) => {
               const Icon = sec.icon;
               const active = activeEditorTab === sec.id;
+              const count = getSectionCount(sec.id);
               return (
                 <button
                   key={sec.id}
@@ -229,18 +280,32 @@ export default function ResumeEditor() {
                   onClick={() => {
                     setActiveEditorTab(sec.id);
                     setSectionMenuOpen(false);
+                    sectionTriggerRef.current?.focus();
                   }}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer min-h-[40px] ${
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer min-h-[40px] ${
                     active
-                      ? "bg-[#1F4E46] text-white dark:bg-[#4D9A89] dark:text-[#111110] shadow-xs"
-                      : "text-stone-700 dark:text-stone-200 hover:bg-stone-900/6 dark:hover:bg-white/10"
+                      ? "bg-[#1F4E46] text-white dark:bg-[#4D9A89] dark:text-[#111110]"
+                      : "text-[var(--ink)] hover:bg-stone-100 dark:hover:bg-white/10"
                   }`}
                 >
-                  <span className="flex items-center gap-2">
-                    <Icon className="w-3.5 h-3.5" />
-                    {sec.label}
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Icon className="w-4 h-4 shrink-0 opacity-85" />
+                    <span className="truncate">{sec.label}</span>
                   </span>
-                  {active && <Check className="w-3.5 h-3.5" />}
+                  <span className="flex items-center gap-2 shrink-0">
+                    {count > 0 && (
+                      <span
+                        className={`text-[11px] font-medium tabular-nums ${
+                          active
+                            ? "text-white/80 dark:text-[#111110]/75"
+                            : "text-[var(--ink-muted)]"
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    )}
+                    {active && <Check className="w-3.5 h-3.5" />}
+                  </span>
                 </button>
               );
             })}
