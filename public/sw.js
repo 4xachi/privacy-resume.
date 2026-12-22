@@ -1,4 +1,4 @@
-const CACHE_NAME = "privacy-cv-v2-cache";
+const CACHE_NAME = "privacy-cv-v3-cache";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -22,6 +22,12 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (
+    url.hostname === "localhost" ||
+    url.hostname === "127.0.0.1" ||
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/src/") ||
+    url.pathname.startsWith("/node_modules/") ||
+    url.pathname.startsWith("/@") ||
     url.hostname.includes("googleapis.com") ||
     url.hostname.includes("generativelanguage")
   ) {

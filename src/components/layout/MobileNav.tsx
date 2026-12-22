@@ -6,6 +6,7 @@ import {
   FileEdit,
   FileText,
   FolderKanban,
+  HelpCircle,
   Menu,
   Moon,
   ShieldCheck,
@@ -26,6 +27,7 @@ interface MobileNavProps {
   onCycleTheme: () => void;
   onDownloadPdf: () => void;
   isExportingPdf: boolean;
+  onStartTour: () => void;
 }
 
 export default function MobileNav({
@@ -38,6 +40,7 @@ export default function MobileNav({
   onCycleTheme,
   onDownloadPdf,
   isExportingPdf,
+  onStartTour,
 }: MobileNavProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -125,6 +128,17 @@ export default function MobileNav({
             </div>
 
             <div className="flex items-center gap-2.5 pt-1">
+              <button
+                onClick={() => {
+                  setSheetOpen(false);
+                  onStartTour();
+                }}
+                className="flex items-center justify-center gap-1.5 py-3 px-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/10 text-xs font-semibold text-slate-800 dark:text-slate-200 min-h-[46px]"
+              >
+                <HelpCircle className="w-4 h-4" />
+                Guide
+              </button>
+
               <button
                 onClick={onCycleTheme}
                 className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-slate-900/5 dark:bg-white/10 text-xs font-semibold text-slate-800 dark:text-slate-200 min-h-[46px]"

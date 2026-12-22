@@ -167,6 +167,7 @@ export const createSampleResumeData = (): ResumeData => ({
 const MAX_HISTORY = 40;
 let autosaveTimeoutId: ReturnType<typeof setTimeout> | null = null;
 let pendingSaveResume: Resume | null = null;
+let initialLoadPromise: Promise<void> | null = null;
 
 function applyThemeToDom(mode: ThemeMode) {
   if (typeof document === "undefined") return;
@@ -190,6 +191,7 @@ interface AppState {
   activeEditorTab: string;
   toasts: Toast[];
   isFocusMode: boolean;
+  starterPackReviewId: string | null;
 
   // Undo / Redo history for currentResume.resumeData
   past: ResumeData[];
@@ -200,6 +202,8 @@ interface AppState {
   setOffline: (offline: boolean) => void;
   loadInitialData: () => Promise<void>;
   createResume: (name: string, isSample?: boolean) => Promise<Resume>;
+  createFromStarterPack: (name: string, data: ResumeData, template: TemplateId) => Promise<Resume>;
+  dismissStarterPackReview: () => void;
   duplicateAsVariant: (sourceId: string, name: string, targetRole?: string) => Promise<Resume | null>;
   setMasterResume: (id: string) => Promise<void>;
   selectResume: (id: string) => Promise<void>;
@@ -275,6 +279,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   activeEditorTab: "personal",
   toasts: [],
   isFocusMode: false,
+  starterPackReviewId: null,
   past: [],
   future: [],
 
@@ -323,80 +328,86 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   loadInitialData: async () => {
-    set({ isLoading: true });
-    try {
-      const [rawResumes, dbSettings, rawApps] = await Promise.all([
-        getAllResumes(),
-        getSettings(),
-        getAllApplications(),
-      ]);
+    if (initialLoadPromise) return initialLoadPromise;
+    initialLoadPromise = (async () => {
+      set({ isLoading: true });
+      try {
+        const [rawResumes, dbSettings, rawApps] = await Promise.all([
+          getAllResumes(),
+          getSettings(),
+          getAllApplications(),
+        ]);
 
-      const resumes = rawResumes.map(normalizeResume);
+        const resumes = rawResumes.map(normalizeResume);
 
-      let activeSettings = get().settings;
-      if (dbSettings) {
-        activeSettings = {
-          ...activeSettings,
-          ...dbSettings,
-          preferredModel: dbSettings.preferredModel || "gemini-2.5-flash",
-          geminiApiKey: dbSettings.geminiApiKey || activeSettings.geminiApiKey,
-          geminiApiKeys:
-            dbSettings.geminiApiKeys?.length
-              ? dbSettings.geminiApiKeys
-              : activeSettings.geminiApiKeys,
-        };
-      }
-
-      let current: Resume | null = null;
-      const lastId =
-        typeof localStorage !== "undefined"
-          ? localStorage.getItem("last_active_resume_id")
-          : null;
-      if (lastId) {
-        current = resumes.find((r) => r.id === lastId) || null;
-      }
-      if (!current && resumes.length > 0) {
-        current = resumes[0];
-      }
-
-      if (!current && resumes.length === 0) {
-        const sampleData = createSampleResumeData();
-        const analysis = analyzeResumeOffline(sampleData);
-        const sample: Resume = normalizeResume({
-          id: generateId(),
-          name: "Master Resume (Sample)",
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-          resumeData: sampleData,
-          template: "modern",
-          atsScore: analysis.atsScore,
-          isSample: true,
-          isMaster: true,
-          design: { ...DEFAULT_DESIGN_CONFIG },
-          coverLetter: createDefaultCoverLetter(sampleData.personalInfo.fullName),
-          snapshots: [],
-        });
-        await saveResume(sample);
-        resumes.push(sample);
-        current = sample;
-        if (typeof localStorage !== "undefined") {
-          localStorage.setItem("last_active_resume_id", sample.id);
+        let activeSettings = get().settings;
+        if (dbSettings) {
+          activeSettings = {
+            ...activeSettings,
+            ...dbSettings,
+            preferredModel: dbSettings.preferredModel || "gemini-2.5-flash",
+            geminiApiKey: dbSettings.geminiApiKey || activeSettings.geminiApiKey,
+            geminiApiKeys:
+              dbSettings.geminiApiKeys?.length
+                ? dbSettings.geminiApiKeys
+                : activeSettings.geminiApiKeys,
+          };
         }
-      }
 
-      set({
-        resumes: resumes.sort((a, b) => b.updatedAt - a.updatedAt),
-        currentResume: current,
-        applications: rawApps.sort((a, b) => b.updatedAt - a.updatedAt),
-        settings: activeSettings,
-        isLoading: false,
-        past: [],
-        future: [],
-      });
-    } catch (e) {
-      console.error("Failed to load local IndexedDB data", e);
-      set({ isLoading: false });
-    }
+        let current: Resume | null = null;
+        const lastId =
+          typeof localStorage !== "undefined"
+            ? localStorage.getItem("last_active_resume_id")
+            : null;
+        if (lastId) {
+          current = resumes.find((r) => r.id === lastId) || null;
+        }
+        if (!current && resumes.length > 0) {
+          current = resumes[0];
+        }
+
+        if (!current && resumes.length === 0) {
+          const sampleData = createSampleResumeData();
+          const analysis = analyzeResumeOffline(sampleData);
+          const sample: Resume = normalizeResume({
+            id: generateId(),
+            name: "Master Resume (Sample)",
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            resumeData: sampleData,
+            template: "modern",
+            atsScore: analysis.atsScore,
+            isSample: true,
+            isMaster: true,
+            design: { ...DEFAULT_DESIGN_CONFIG },
+            coverLetter: createDefaultCoverLetter(sampleData.personalInfo.fullName),
+            snapshots: [],
+          });
+          await saveResume(sample);
+          resumes.push(sample);
+          current = sample;
+          if (typeof localStorage !== "undefined") {
+            localStorage.setItem("last_active_resume_id", sample.id);
+          }
+        }
+
+        set({
+          resumes: resumes.sort((a, b) => b.updatedAt - a.updatedAt),
+          currentResume: current,
+          applications: rawApps.sort((a, b) => b.updatedAt - a.updatedAt),
+          settings: activeSettings,
+          isLoading: false,
+          past: [],
+          future: [],
+        });
+      } catch (e) {
+        console.error("Failed to load local IndexedDB data", e);
+        set({ isLoading: false });
+      } finally {
+        initialLoadPromise = null;
+      }
+    })();
+    return initialLoadPromise;
   },
 
   createResume: async (name, isSample = false) => {
@@ -432,6 +443,62 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
     return newResume;
   },
+
+  createFromStarterPack: async (name, data, template) => {
+    await get().flushAutosave();
+    const existing = get().resumes;
+    const isUntouchedOnlySample =
+      existing.length === 1 &&
+      Boolean(existing[0].isSample) &&
+      existing[0].createdAt === existing[0].updatedAt;
+
+    const now = Date.now();
+    const analysis = analyzeResumeOffline(data);
+    const newResume: Resume = normalizeResume({
+      id: generateId(),
+      name,
+      createdAt: now,
+      updatedAt: now,
+      resumeData: data,
+      template,
+      atsScore: analysis.atsScore,
+      isSample: false,
+      isMaster: true,
+      design: { ...DEFAULT_DESIGN_CONFIG },
+      coverLetter: createDefaultCoverLetter(data.personalInfo.fullName),
+      snapshots: [],
+    });
+
+    if (isUntouchedOnlySample) {
+      await dbDeleteResume(existing[0].id);
+      await saveResume(newResume);
+      set({
+        resumes: [newResume],
+        currentResume: newResume,
+        starterPackReviewId: newResume.id,
+        past: [],
+        future: [],
+      });
+    } else {
+      const demoted = existing.map((r) => (r.isMaster ? { ...r, isMaster: false } : r));
+      const changedMasters = demoted.filter((r, idx) => r.isMaster !== existing[idx].isMaster);
+      await Promise.all([...changedMasters.map((r) => saveResume(r)), saveResume(newResume)]);
+      set({
+        resumes: [newResume, ...demoted],
+        currentResume: newResume,
+        starterPackReviewId: newResume.id,
+        past: [],
+        future: [],
+      });
+    }
+
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem("last_active_resume_id", newResume.id);
+    }
+    return newResume;
+  },
+
+  dismissStarterPackReview: () => set({ starterPackReviewId: null }),
 
   duplicateAsVariant: async (sourceId, name, targetRole) => {
     await get().flushAutosave();

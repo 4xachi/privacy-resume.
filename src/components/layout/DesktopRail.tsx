@@ -4,6 +4,7 @@ import {
   FileEdit,
   FileText,
   FolderKanban,
+  HelpCircle,
   Moon,
   ShieldCheck,
   Sparkles,
@@ -22,7 +23,15 @@ interface DesktopRailProps {
   onCycleTheme: () => void;
   isOffline: boolean;
   hasActiveResume: boolean;
+  onStartTour: () => void;
 }
+
+const TOUR_ANCHORS: Partial<Record<NavTab, string>> = {
+  dashboard: "--tour-dashboard",
+  studio: "--tour-studio",
+  tailor: "--tour-tailor",
+  privacy: "--tour-privacy",
+};
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<any>; requiresResume?: boolean }[] = [
   { id: "dashboard", label: "Resumes", icon: FolderKanban },
@@ -40,6 +49,7 @@ export default function DesktopRail({
   onCycleTheme,
   isOffline,
   hasActiveResume,
+  onStartTour,
 }: DesktopRailProps) {
   const ThemeIcon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
   const themeLabel = theme === "dark" ? "Dark" : theme === "light" ? "Light" : "Auto";
@@ -71,6 +81,11 @@ export default function DesktopRail({
                 title={item.label}
                 aria-label={item.label}
                 aria-current={active ? "page" : undefined}
+                style={
+                  TOUR_ANCHORS[item.id]
+                    ? ({ anchorName: TOUR_ANCHORS[item.id] } as React.CSSProperties)
+                    : undefined
+                }
                 className={`group flex flex-col items-center justify-center w-full py-2.5 px-1 rounded-2xl text-[10px] font-semibold transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
                   active
                     ? "bg-[#1F4E46] text-white dark:bg-[#4D9A89] dark:text-[#111110] shadow-md"
@@ -101,6 +116,16 @@ export default function DesktopRail({
             <Lock className="w-4 h-4" />
           </div>
         )}
+
+        <button
+          onClick={onStartTour}
+          title="Quick Website Guide"
+          aria-label="Open quick website guide"
+          className="flex flex-col items-center justify-center w-full py-2 rounded-2xl text-[10px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/10 cursor-pointer transition-colors"
+        >
+          <HelpCircle className="w-4 h-4 mb-0.5" />
+          <span>Guide</span>
+        </button>
 
         <button
           onClick={onCycleTheme}

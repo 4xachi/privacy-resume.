@@ -59,7 +59,8 @@ export default function PrivacySettingsView() {
   };
 
   return (
-    <div className="h-full overflow-y-auto p-4 sm:p-6 lg:p-8 pb-28 lg:pb-10 max-w-4xl mx-auto space-y-6">
+    <div className="h-full w-full overflow-y-auto overflow-x-hidden">
+      <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 lg:p-8 pb-28 lg:pb-10 space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
           <ShieldCheck className="w-6 h-6 text-emerald-600" />
@@ -181,6 +182,7 @@ export default function PrivacySettingsView() {
             <Trash2 className="w-3.5 h-3.5" /> Wipe Local Data
           </button>
         )}
+      </div>
       </div>
     </div>
   );

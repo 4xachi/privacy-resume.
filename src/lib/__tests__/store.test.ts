@@ -71,4 +71,82 @@ describe("useAppStore", () => {
     expect(variant?.targetRole).toBe("Staff Engineer");
     expect(useAppStore.getState().currentResume?.id).toBe(variant?.id);
   });
+
+  it("replaces an untouched auto-created sample resume when creating from starter pack", async () => {
+    const sample = await useAppStore.getState().createResume("Master Resume (Sample)", true);
+    const sameTs = 1_700_000_000_000;
+    useAppStore.setState({
+      resumes: [{ ...sample, isSample: true, isMaster: true, createdAt: sameTs, updatedAt: sameTs }],
+      currentResume: { ...sample, isSample: true, isMaster: true, createdAt: sameTs, updatedAt: sameTs },
+    });
+
+    const created = await useAppStore.getState().createFromStarterPack(
+      "Jordan Starter CV",
+      {
+        personalInfo: {
+          fullName: "Jordan Lee",
+          title: "Product Designer",
+          email: "jordan@example.com",
+          phone: "",
+          location: "Remote",
+          website: "",
+          summary: "Focused designer.",
+        },
+        experience: [],
+        education: [],
+        skills: [{ id: "s1", category: "Core Skills", skills: ["Figma"] }],
+        projects: [],
+        certifications: [],
+        awards: [],
+        languages: [],
+        volunteer: [],
+      },
+      "ats-pro"
+    );
+
+    const state = useAppStore.getState();
+    expect(state.resumes).toHaveLength(1);
+    expect(state.resumes[0].id).toBe(created.id);
+    expect(state.resumes[0].isMaster).toBe(true);
+    expect(state.resumes[0].isSample).toBe(false);
+    expect(state.resumes[0].template).toBe("ats-pro");
+    expect(state.starterPackReviewId).toBe(created.id);
+
+    state.dismissStarterPackReview();
+    expect(useAppStore.getState().starterPackReviewId).toBeNull();
+  });
+
+  it("preserves edited resumes and promotes starter pack to master", async () => {
+    const existing = await useAppStore.getState().createResume("My Edited CV", false);
+    const created = await useAppStore.getState().createFromStarterPack(
+      "New Starter CV",
+      {
+        personalInfo: {
+          fullName: "Taylor Kim",
+          title: "Data Analyst",
+          email: "",
+          phone: "",
+          location: "",
+          website: "",
+          summary: "Analytical thinker.",
+        },
+        experience: [],
+        education: [],
+        skills: [],
+        projects: [],
+        certifications: [],
+        awards: [],
+        languages: [],
+        volunteer: [],
+      },
+      "minimalist"
+    );
+
+    const state = useAppStore.getState();
+    expect(state.resumes).toHaveLength(2);
+    expect(state.resumes.find((r) => r.id === existing.id)?.isMaster).toBe(false);
+    expect(state.resumes.find((r) => r.id === created.id)?.isMaster).toBe(true);
+    expect(state.currentResume?.id).toBe(created.id);
+    expect(state.starterPackReviewId).toBe(created.id);
+  });
 });

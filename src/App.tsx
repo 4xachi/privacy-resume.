@@ -18,6 +18,7 @@ import DashboardView from "./components/dashboard/DashboardView";
 import ResumeEditor from "./components/editor/ResumeEditor";
 import { ToastContainer } from "./components/ToastContainer";
 import SplashLoader from "./components/brand/SplashLoader";
+import StarterPackReviewBanner from "./components/onboarding/StarterPackReviewBanner";
 
 const DesignStudioPanel = lazy(() => import("./components/studio/DesignStudioPanel"));
 const TypstPaperStage = lazy(() => import("./components/preview/TypstPaperStage"));
@@ -27,6 +28,8 @@ const ApplicationTrackerView = lazy(
   () => import("./components/tracker/ApplicationTrackerView")
 );
 const PrivacySettingsView = lazy(() => import("./components/privacy/PrivacySettingsView"));
+const StarterPackWizard = lazy(() => import("./components/onboarding/StarterPackWizard"));
+const AppGuideTour = lazy(() => import("./components/onboarding/AppGuideTour"));
 
 function ViewFallback() {
   return (
@@ -50,6 +53,8 @@ export default function App() {
     undo,
     redo,
     addToast,
+    starterPackReviewId,
+    dismissStarterPackReview,
   } = useAppStore();
 
   const [activeTab, setActiveTab] = useState<NavTab>(() => {
@@ -60,6 +65,8 @@ export default function App() {
   const [mobileStudioPane, setMobileStudioPane] = useState<"edit" | "preview" | "design">("edit");
   const [mobileDesignOpen, setMobileDesignOpen] = useState(false);
   const [editorCollapsed, setEditorCollapsed] = useState(false);
+  const [starterWizardOpen, setStarterWizardOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [splashMinDone, setSplashMinDone] = useState(false);
   const [isDesktop, setIsDesktop] = useState(() =>
@@ -196,6 +203,7 @@ export default function App() {
         onCycleTheme={cycleTheme}
         isOffline={isOffline}
         hasActiveResume={Boolean(currentResume)}
+        onStartTour={() => setTourOpen(true)}
       />
 
       {/* Main Content Area */}
@@ -213,6 +221,8 @@ export default function App() {
               <DashboardView
                 onOpenStudio={() => handleSelectTab("studio")}
                 onOpenTailor={() => handleSelectTab("tailor")}
+                onOpenStarterPack={() => setStarterWizardOpen(true)}
+                onStartTour={() => setTourOpen(true)}
               />
             )}
 
@@ -274,8 +284,13 @@ export default function App() {
                     </div>
 
                     {studioSideTab === "content" ? (
-                      <div className="flex-1 overflow-hidden">
-                        <ResumeEditor />
+                      <div className="flex-1 overflow-hidden flex flex-col">
+                        {starterPackReviewId === currentResume.id && (
+                          <StarterPackReviewBanner onDismiss={dismissStarterPackReview} />
+                        )}
+                        <div className="flex-1 overflow-hidden">
+                          <ResumeEditor />
+                        </div>
                       </div>
                     ) : (
                       <div className="flex-1 overflow-y-auto p-4 sm:p-5 pb-28 lg:pb-8">
@@ -370,7 +385,27 @@ export default function App() {
         onCycleTheme={cycleTheme}
         onDownloadPdf={handleMobileDownloadPdf}
         isExportingPdf={isExportingPdf}
+        onStartTour={() => setTourOpen(true)}
       />
+
+      {starterWizardOpen && (
+        <Suspense fallback={null}>
+          <StarterPackWizard
+            open={starterWizardOpen}
+            onClose={() => setStarterWizardOpen(false)}
+            onComplete={() => {
+              setStarterWizardOpen(false);
+              handleSelectTab("studio");
+            }}
+          />
+        </Suspense>
+      )}
+
+      {tourOpen && (
+        <Suspense fallback={null}>
+          <AppGuideTour open={tourOpen} onClose={() => setTourOpen(false)} />
+        </Suspense>
+      )}
 
       <ToastContainer />
     </div>

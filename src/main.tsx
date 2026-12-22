@@ -5,11 +5,38 @@ import App from "./App.tsx";
 import "./index.css";
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch((error) => {
-      console.warn("ServiceWorker registration skipped:", error);
+  if (import.meta.env.PROD) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch((error) => {
+        console.warn("ServiceWorker registration skipped:", error);
+      });
     });
-  });
+  } else {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    Promise.all([
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => Promise.all(regs.map((r) => r.unregister()))),
+      "caches" in window
+        ? caches
+            .keys()
+            .then((keys) =>
+              Promise.all(
+                keys.filter((k) => k.startsWith("privacy-cv-")).map((k) => caches.delete(k))
+              )
+            )
+        : Promise.resolve(),
+    ])
+      .then(() => {
+        if (hadController && !sessionStorage.getItem("privacy_cv_sw_cleared")) {
+          sessionStorage.setItem("privacy_cv_sw_cleared", "1");
+          window.location.reload();
+        }
+      })
+      .catch(() => {
+        // Ignore cleanup failures in restricted contexts.
+      });
+  }
 }
 
 createRoot(document.getElementById("root")!).render(
