@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildCoverLetterTypst, buildResumeTypst } from "../typst/templates";
 import { createSampleResumeData } from "../store";
-import { createDefaultCoverLetter } from "../utils";
+import { createDefaultCoverLetter, TEMPLATE_DEFAULT_FONTS } from "../utils";
 import { FontPairing, TemplateId } from "../../types";
 
 const ALL_TEMPLATES: TemplateId[] = [
@@ -14,17 +14,21 @@ const ALL_TEMPLATES: TemplateId[] = [
   "academic",
   "compact-tech",
   "editorial",
+  "jakes-resume",
+  "harvard",
+  "banner-pro",
+  "dark-sidebar",
 ];
 
 describe("Typst template generator", () => {
-  it("generates valid Typst code for all 9 templates", () => {
+  it("generates valid Typst code for all 13 templates", () => {
     const sample = createSampleResumeData();
     for (const tpl of ALL_TEMPLATES) {
       const code = buildResumeTypst(
         sample,
         tpl,
         { paperSize: "a4", accentColor: "#1F4E46", density: "balanced" },
-        tpl === "portrait-pro"
+        tpl === "portrait-pro" || tpl === "banner-pro" || tpl === "dark-sidebar"
       );
       expect(code).toContain('paper: "a4"');
       expect(code).toContain("json.decode(");
@@ -50,6 +54,34 @@ describe("Typst template generator", () => {
     expect(withoutPhoto).toContain("#let has_photo = false");
   });
 
+  it("keeps jakes-resume and harvard strictly single-column with zero images", () => {
+    const sample = createSampleResumeData();
+    for (const tpl of ["jakes-resume", "harvard"] as const) {
+      const code = buildResumeTypst(sample, tpl, {}, true);
+      expect(code).not.toContain("#image(");
+      expect(code).not.toContain("side_ids");
+      expect(code).not.toContain("sidebar_ids");
+    }
+    const harvard = buildResumeTypst(sample, "harvard", {}, false);
+    expect(harvard).toContain("upper(data.personalInfo.fullName)");
+    expect(harvard).toContain("item.company");
+  });
+
+  it("supports 1:1 photo in banner-pro and dark-sidebar and preserves white sidebar text", () => {
+    const sample = createSampleResumeData();
+    for (const tpl of ["banner-pro", "dark-sidebar"] as const) {
+      const withPhoto = buildResumeTypst(sample, tpl, {}, true);
+      expect(withPhoto).toContain("#let has_photo = true");
+      expect(withPhoto).toContain('#image("/avatar.jpg"');
+
+      const withoutPhoto = buildResumeTypst(sample, tpl, {}, false);
+      expect(withoutPhoto).toContain("#let has_photo = false");
+    }
+    const darkSidebar = buildResumeTypst(sample, "dark-sidebar", {}, true);
+    expect(darkSidebar).toContain("fill: white");
+    expect(darkSidebar).toContain("render_dark_side_section");
+  });
+
   it("emits exact loaded font family names for all 5 font pairings", () => {
     const sample = createSampleResumeData();
     const expected: Record<FontPairing, string> = {
@@ -63,6 +95,24 @@ describe("Typst template generator", () => {
       const code = buildResumeTypst(sample, "modern", { fontPairing: pairing });
       expect(code).toContain(expected[pairing]);
     });
+  });
+
+  it("uses each template's tailored default font pairing when fontPairing is omitted", () => {
+    const sample = createSampleResumeData();
+    const expectedFont: Record<FontPairing, string> = {
+      modern: '"Inter"',
+      jakarta: '"Plus Jakarta Sans"',
+      editorial: '"Lora"',
+      classic: '"Lora"',
+      mono: '"JetBrains Mono"',
+    };
+    for (const tpl of ALL_TEMPLATES) {
+      const code = buildResumeTypst(sample, tpl);
+      const pairing = TEMPLATE_DEFAULT_FONTS[tpl];
+      expect(code, `template ${tpl} should default to ${pairing}`).toContain(
+        `font: (${expectedFont[pairing]}`
+      );
+    }
   });
 
   it("safely JSON-encodes special Typst characters (C#, $100k, @, _, <script>, quotes)", () => {

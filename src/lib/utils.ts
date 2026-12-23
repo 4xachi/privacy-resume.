@@ -10,9 +10,18 @@ export const TEMPLATE_DEFAULT_FONTS: Record<TemplateId, FontPairing> = {
   academic: "classic",
   editorial: "editorial",
   "compact-tech": "mono",
+  "jakes-resume": "classic",
+  harvard: "classic",
+  "banner-pro": "jakarta",
+  "dark-sidebar": "jakarta",
 };
 
-export const PHOTO_SUPPORTED_TEMPLATES = new Set<string>(["portrait-pro", "creative"]);
+export const PHOTO_SUPPORTED_TEMPLATES = new Set<string>([
+  "portrait-pro",
+  "creative",
+  "banner-pro",
+  "dark-sidebar",
+]);
 
 export function templateSupportsPhoto(templateId: string | undefined | null): boolean {
   return Boolean(templateId && PHOTO_SUPPORTED_TEMPLATES.has(templateId));
@@ -175,17 +184,7 @@ export function normalizeResumeData(data: Partial<ResumeData> | undefined): Resu
   };
 }
 
-const VALID_TEMPLATES: TemplateId[] = [
-  "modern",
-  "minimalist",
-  "executive",
-  "creative",
-  "ats-pro",
-  "portrait-pro",
-  "academic",
-  "compact-tech",
-  "editorial",
-];
+const VALID_TEMPLATES = Object.keys(TEMPLATE_DEFAULT_FONTS) as TemplateId[];
 
 export function normalizeResume(raw: Resume): Resume {
   const resumeData = normalizeResumeData(raw.resumeData);
@@ -199,6 +198,7 @@ export function normalizeResume(raw: Resume): Resume {
     resumeData,
     design: {
       ...DEFAULT_DESIGN_CONFIG,
+      fontPairing: TEMPLATE_DEFAULT_FONTS[template],
       ...(raw.design || {}),
     },
     coverLetter: {

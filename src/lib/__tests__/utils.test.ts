@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, sanitizeUrl, slugifyFilename, templateSupportsPhoto } from "../utils";
+import { formatDate, normalizeResume, sanitizeUrl, slugifyFilename, templateSupportsPhoto } from "../utils";
+import { Resume } from "../../types";
 
 describe("sanitizeUrl", () => {
   it("allows https, http, mailto, tel", () => {
@@ -44,9 +45,40 @@ describe("templateSupportsPhoto", () => {
   it("returns true only for photo-supporting templates", () => {
     expect(templateSupportsPhoto("portrait-pro")).toBe(true);
     expect(templateSupportsPhoto("creative")).toBe(true);
+    expect(templateSupportsPhoto("banner-pro")).toBe(true);
+    expect(templateSupportsPhoto("dark-sidebar")).toBe(true);
     expect(templateSupportsPhoto("modern")).toBe(false);
     expect(templateSupportsPhoto("ats-pro")).toBe(false);
+    expect(templateSupportsPhoto("jakes-resume")).toBe(false);
+    expect(templateSupportsPhoto("harvard")).toBe(false);
     expect(templateSupportsPhoto("")).toBe(false);
     expect(templateSupportsPhoto(undefined)).toBe(false);
+  });
+});
+
+describe("normalizeResume", () => {
+  it("preserves new popular template IDs", () => {
+    for (const tpl of ["jakes-resume", "harvard", "banner-pro", "dark-sidebar"] as const) {
+      const normalized = normalizeResume({
+        id: "r1",
+        name: "Test",
+        createdAt: 0,
+        updatedAt: 0,
+        resumeData: {
+          personalInfo: { fullName: "A", title: "", email: "", phone: "", location: "", website: "", summary: "" },
+          experience: [],
+          education: [],
+          skills: [],
+          projects: [],
+          certifications: [],
+          awards: [],
+          languages: [],
+          volunteer: [],
+        },
+        template: tpl,
+        atsScore: 0,
+      } as Resume);
+      expect(normalized.template).toBe(tpl);
+    }
   });
 });

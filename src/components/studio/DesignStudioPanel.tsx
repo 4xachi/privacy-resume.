@@ -30,6 +30,10 @@ const TEMPLATES: { id: TemplateId; name: string; tag: string }[] = [
   { id: "academic", name: "Academic CV", tag: "Edu-First" },
   { id: "compact-tech", name: "Compact Tech", tag: "Mono" },
   { id: "editorial", name: "Editorial", tag: "Magazine" },
+  { id: "jakes-resume", name: "Jake's Resume", tag: "Tech 1-Col" },
+  { id: "harvard", name: "Harvard Classic", tag: "Finance" },
+  { id: "banner-pro", name: "Bold Banner", tag: "Visual" },
+  { id: "dark-sidebar", name: "Dark Sidebar", tag: "Design" },
 ];
 
 const ACCENT_COLORS = [
@@ -116,7 +120,7 @@ export default function DesignStudioPanel({ resume }: DesignStudioPanelProps) {
         <div className="flex items-center gap-2 mb-2.5">
           <Palette className="w-4 h-4 text-[#1F4E46] dark:text-[#4D9A89]" />
           <h3 className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-            Typst Templates (9)
+            Typst Templates ({TEMPLATES.length})
           </h3>
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -168,7 +172,7 @@ export default function DesignStudioPanel({ resume }: DesignStudioPanelProps) {
             1:1 Portrait Photo
           </div>
           <div className="text-[11px] text-stone-500 dark:text-stone-400 truncate">
-            Used in Portrait 1:1 & Creative Rail
+            Used in photo-enabled templates
           </div>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">

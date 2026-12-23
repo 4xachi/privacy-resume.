@@ -28,6 +28,7 @@ import {
   DEFAULT_SECTION_ORDER,
   generateId,
   normalizeResume,
+  TEMPLATE_DEFAULT_FONTS,
 } from "./utils";
 import { analyzeResumeOffline } from "./atsEngine";
 
@@ -465,7 +466,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       atsScore: analysis.atsScore,
       isSample: false,
       isMaster: true,
-      design: { ...DEFAULT_DESIGN_CONFIG },
+      design: { ...DEFAULT_DESIGN_CONFIG, fontPairing: TEMPLATE_DEFAULT_FONTS[template] },
       coverLetter: createDefaultCoverLetter(data.personalInfo.fullName),
       snapshots: [],
     });

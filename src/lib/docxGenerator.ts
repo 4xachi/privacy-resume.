@@ -19,6 +19,7 @@ import {
   DEFAULT_SECTION_ORDER,
   formatDate,
   sanitizeUrl,
+  TEMPLATE_DEFAULT_FONTS,
 } from "./utils";
 import { dataUrlToBytes } from "./typst/typstService";
 
@@ -70,7 +71,13 @@ export async function exportResumeToDocx(
   template: TemplateId | string = "modern",
   rawDesign?: Partial<DesignConfig>
 ): Promise<void> {
-  const design: DesignConfig = { ...DEFAULT_DESIGN_CONFIG, ...(rawDesign || {}) };
+  const defaultFont =
+    TEMPLATE_DEFAULT_FONTS[template as TemplateId] ?? DEFAULT_DESIGN_CONFIG.fontPairing;
+  const design: DesignConfig = {
+    ...DEFAULT_DESIGN_CONFIG,
+    fontPairing: defaultFont,
+    ...(rawDesign || {}),
+  };
   const fonts = getFontNames(design.fontPairing);
   const sp = getSpacing(design.density);
   const isAts = template === "ats-pro";
@@ -85,9 +92,15 @@ export async function exportResumeToDocx(
   const pageWidth = isA4 ? 11906 : 12240;
   const pageHeight = isA4 ? 16838 : 15840;
   const contentWidth = pageWidth - sp.margin * 2;
-  const isTwoCol = template === "modern" || template === "portrait-pro" || template === "creative";
-  const leftColWidth =
-    template === "creative" ? Math.round(contentWidth * 0.31) : Math.round(contentWidth * 0.65);
+  const isLeftSidebar = template === "creative" || template === "dark-sidebar";
+  const isTwoCol =
+    template === "modern" ||
+    template === "portrait-pro" ||
+    template === "banner-pro" ||
+    isLeftSidebar;
+  const leftColWidth = isLeftSidebar
+    ? Math.round(contentWidth * 0.31)
+    : Math.round(contentWidth * 0.65);
   const rightColWidth = contentWidth - leftColWidth;
 
   const {
@@ -312,13 +325,17 @@ export async function exportResumeToDocx(
   ].filter(Boolean);
   const contactStr = contactItems.join(isAts ? " | " : "  •  ");
 
-  const isCentered = template === "executive" || template === "academic";
+  const isCentered =
+    template === "executive" ||
+    template === "academic" ||
+    template === "jakes-resume" ||
+    template === "harvard";
   const headerAlign = isCentered ? AlignmentType.CENTER : AlignmentType.LEFT;
 
   const docChildren: (Paragraph | Table)[] = [];
 
   const photoBytes = !isAts ? dataUrlToBytes(personalInfo.photo) : null;
-  if (template === "portrait-pro" && photoBytes) {
+  if ((template === "portrait-pro" || template === "banner-pro") && photoBytes) {
     docChildren.push(
       new Table({
         width: { size: contentWidth, type: WidthType.DXA },
@@ -449,17 +466,17 @@ export async function exportResumeToDocx(
     for (const sec of order) {
       if (sideIds.has(sec)) {
         sideParagraphs.push(
-          ...buildSection(sec, template === "creative" ? leftColWidth - 200 : rightColWidth - 150)
+          ...buildSection(sec, isLeftSidebar ? leftColWidth - 200 : rightColWidth - 150)
         );
       } else {
         mainParagraphs.push(
-          ...buildSection(sec, template === "creative" ? rightColWidth - 200 : leftColWidth - 150)
+          ...buildSection(sec, isLeftSidebar ? rightColWidth - 200 : leftColWidth - 150)
         );
       }
     }
 
-    const leftChildren = template === "creative" ? sideParagraphs : mainParagraphs;
-    const rightChildren = template === "creative" ? mainParagraphs : sideParagraphs;
+    const leftChildren = isLeftSidebar ? sideParagraphs : mainParagraphs;
+    const rightChildren = isLeftSidebar ? mainParagraphs : sideParagraphs;
 
     docChildren.push(
       new Table({
@@ -471,11 +488,10 @@ export async function exportResumeToDocx(
               new TableCell({
                 width: { size: leftColWidth, type: WidthType.DXA },
                 borders: NO_BORDERS,
-                shading:
-                  template === "creative"
-                    ? { type: ShadingType.SOLID, color: "F5F3EE", fill: "F5F3EE" }
-                    : undefined,
-                margins: { right: 200, left: template === "creative" ? 140 : 0, top: 80, bottom: 80 },
+                shading: isLeftSidebar
+                  ? { type: ShadingType.SOLID, color: "F5F3EE", fill: "F5F3EE" }
+                  : undefined,
+                margins: { right: 200, left: isLeftSidebar ? 140 : 0, top: 80, bottom: 80 },
                 children: leftChildren.length ? leftChildren : [new Paragraph("")],
               }),
               new TableCell({

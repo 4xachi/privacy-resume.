@@ -5,6 +5,7 @@ import {
   formatDate,
   normalizeResumeData,
   sanitizeUrl,
+  TEMPLATE_DEFAULT_FONTS,
 } from "../utils";
 
 function escapeTypstStringLiteral(str: string): string {
@@ -149,7 +150,13 @@ export function buildResumeTypst(
   rawDesign?: Partial<DesignConfig>,
   hasPhoto = false
 ): string {
-  const design: DesignConfig = { ...DEFAULT_DESIGN_CONFIG, ...(rawDesign || {}) };
+  const defaultFont =
+    TEMPLATE_DEFAULT_FONTS[template as TemplateId] ?? DEFAULT_DESIGN_CONFIG.fontPairing;
+  const design: DesignConfig = {
+    ...DEFAULT_DESIGN_CONFIG,
+    fontPairing: defaultFont,
+    ...(rawDesign || {}),
+  };
   const payload = preparePayload(rawData);
   const jsonEscaped = escapeTypstStringLiteral(JSON.stringify(payload));
   const declEscaped = escapeTypstStringLiteral(design.declarationText || "");
@@ -283,6 +290,286 @@ export function buildResumeTypst(
   #line(length: 100%, stroke: 0.5pt + rule_col)
   #v(4pt)
   #text(size: 8.5pt, style: "italic", fill: muted)[#decl_text]
+]
+`;
+  }
+
+  // Strictly single-column, monochrome Overleaf/LaTeX-style Jake's Resume (zero images/tables)
+  if (template === "jakes-resume") {
+    return `
+#let data = json.decode("${jsonEscaped}")
+#let ink = rgb("#111111")
+#let muted = rgb("#374151")
+#let show_decl = ${design.showDeclaration ? "true" : "false"}
+#let decl_text = "${declEscaped}"
+
+#set page(paper: "${paper}", margin: (x: 0.45in, y: 0.42in), numbering: none)
+#set text(font: ${typo.bodyFont}, size: ${dens.baseSize}, fill: ink)
+#set par(leading: 0.52em, justify: false)
+
+#let jake_heading(title) = {
+  block(sticky: true, above: 8pt, below: 3.5pt)[
+    #text(font: ${typo.headingFont}, size: 9.5pt, weight: "bold", fill: ink, tracking: 0.04em)[#upper(title)]
+    #v(-5pt)
+    #line(length: 100%, stroke: 0.6pt + ink)
+  ]
+}
+
+#let jake_bullets(items) = {
+  if items.len() > 0 {
+    v(1.5pt)
+    set list(indent: 8pt, body-indent: 4pt, spacing: 2.5pt)
+    for b in items [
+      - #text(size: 9pt)[#b]
+    ]
+  }
+}
+
+#align(center)[
+  #text(font: ${typo.headingFont}, size: 20pt, weight: "bold", fill: ink)[#data.personalInfo.fullName]
+  #if data.personalInfo.title != "" [
+    #linebreak()
+    #text(size: 9.5pt, style: "italic", fill: muted)[#data.personalInfo.title]
+  ]
+  #v(2pt)
+  #text(size: 8.6pt, fill: ink)[
+    #{
+      let parts = ()
+      if data.personalInfo.phone != "" { parts.push(data.personalInfo.phone) }
+      if data.personalInfo.email != "" { parts.push(data.personalInfo.email) }
+      if data.personalInfo.location != "" { parts.push(data.personalInfo.location) }
+      if data.personalInfo.websiteDisplay != "" {
+        if data.personalInfo.websiteHref != "" {
+          parts.push(link(data.personalInfo.websiteHref)[#data.personalInfo.websiteDisplay])
+        } else {
+          parts.push(data.personalInfo.websiteDisplay)
+        }
+      }
+      parts.join("  |  ")
+    }
+  ]
+]
+
+#if data.personalInfo.summary != "" [
+  #jake_heading("Summary")
+  #text(size: 9.1pt)[#data.personalInfo.summary]
+]
+
+#let render_jake_section(sec_id) = {
+  if sec_id == "education" and data.education.len() > 0 {
+    jake_heading("Education")
+    for item in data.education [
+      #block(breakable: false, below: 4pt)[
+        *#item.school* #h(1fr) #text(size: 8.9pt)[#item.location]
+        #linebreak()
+        #emph(item.degreeLine) #if item.gpa != "" [ #emph(" · GPA: " + item.gpa) ] #h(1fr) #text(size: 8.7pt, style: "italic")[#item.dateRange]
+      ]
+    ]
+  } else if sec_id == "experience" and data.experience.len() > 0 {
+    jake_heading("Experience")
+    for item in data.experience [
+      #block(breakable: false, below: 5pt)[
+        *#item.position* #h(1fr) #text(size: 8.9pt)[#item.dateRange]
+        #linebreak()
+        #emph(item.company) #h(1fr) #text(size: 8.7pt, style: "italic")[#item.location]
+        #jake_bullets(item.bullets)
+      ]
+    ]
+  } else if sec_id == "projects" and data.projects.len() > 0 {
+    jake_heading("Projects")
+    for item in data.projects [
+      #block(breakable: false, below: 4.5pt)[
+        *#item.name* #if item.role != "" [ | #emph(item.role)] #if item.linkHref != "" [ | #link(item.linkHref)[Link]] #h(1fr) #text(size: 8.7pt)[#item.dateRange]
+        #jake_bullets(item.bullets)
+      ]
+    ]
+  } else if sec_id == "skills" and data.skills.len() > 0 {
+    jake_heading("Technical Skills")
+    for grp in data.skills [
+      #if grp.skills.len() > 0 [
+        #block(breakable: false, below: 2pt)[#text(size: 9pt)[*#grp.category:* #grp.skills.join(", ")]]
+      ]
+    ]
+  } else if sec_id == "certifications" and data.certifications.len() > 0 {
+    jake_heading("Certifications")
+    for cert in data.certifications [
+      #block(breakable: false, below: 2.5pt)[
+        *#cert.name* #if cert.issuer != "" [ — #cert.issuer] #h(1fr) #text(size: 8.7pt)[#cert.dateFormatted]
+      ]
+    ]
+  } else if sec_id == "awards" and data.awards.len() > 0 {
+    jake_heading("Honors & Awards")
+    for aw in data.awards [
+      #block(breakable: false, below: 2.5pt)[
+        *#aw.title* #if aw.issuer != "" [ — #aw.issuer] #h(1fr) #text(size: 8.7pt)[#aw.dateFormatted]
+        #if aw.description != "" [ #linebreak() #text(size: 8.8pt, fill: muted)[#aw.description] ]
+      ]
+    ]
+  } else if sec_id == "languages" and data.languages.len() > 0 {
+    jake_heading("Languages")
+    let items = data.languages.map(l => if l.proficiency != "" { l.language + " (" + l.proficiency + ")" } else { l.language })
+    [#text(size: 9pt)[#items.join(", ")]]
+  } else if sec_id == "volunteer" and data.volunteer.len() > 0 {
+    jake_heading("Leadership & Volunteer")
+    for vol in data.volunteer [
+      #block(breakable: false, below: 4.5pt)[
+        *#vol.role* — #emph(vol.organization) #h(1fr) #text(size: 8.7pt)[#vol.dateRange]
+        #jake_bullets(vol.bullets)
+      ]
+    ]
+  }
+}
+
+#for sec in data.sectionOrder { render_jake_section(sec) }
+
+#if show_decl and decl_text != "" [
+  #v(10pt)
+  #line(length: 100%, stroke: 0.4pt + muted)
+  #v(3pt)
+  #align(center)[#text(size: 8pt, style: "italic", fill: muted)[#decl_text]]
+]
+`;
+  }
+
+  // Strictly single-column Harvard OCS / corporate finance serif layout (company-first hierarchy)
+  if (template === "harvard") {
+    return `
+#let data = json.decode("${jsonEscaped}")
+#let ink = rgb("#111111")
+#let muted = rgb("#374151")
+#let show_decl = ${design.showDeclaration ? "true" : "false"}
+#let decl_text = "${declEscaped}"
+
+#set page(paper: "${paper}", margin: (x: ${dens.margin}, y: ${dens.margin}), numbering: none)
+#set text(font: ${typo.bodyFont}, size: ${dens.baseSize}, fill: ink)
+#set par(leading: ${dens.leading}, justify: false)
+
+#let harvard_heading(title) = {
+  block(sticky: true, above: ${dens.sectionGap}, below: 4pt)[
+    #text(font: ${typo.headingFont}, size: 9.5pt, weight: "bold", fill: ink, tracking: 0.04em)[#upper(title)]
+    #v(-4.5pt)
+    #line(length: 100%, stroke: 0.75pt + ink)
+  ]
+}
+
+#let harvard_bullets(items) = {
+  if items.len() > 0 {
+    v(2pt)
+    set list(indent: 10pt, body-indent: 5pt, spacing: 3pt)
+    for b in items [
+      - #b
+    ]
+  }
+}
+
+#align(center)[
+  #text(font: ${typo.headingFont}, size: 18.5pt, weight: "bold", fill: ink, tracking: 0.04em)[#upper(data.personalInfo.fullName)]
+  #if data.personalInfo.title != "" [
+    #linebreak()
+    #text(size: 9.8pt, style: "italic", fill: muted)[#data.personalInfo.title]
+  ]
+]
+#v(2pt)
+#line(length: 100%, stroke: 0.75pt + ink)
+#v(2pt)
+#align(center)[
+  #text(size: 8.7pt, fill: ink)[
+    #{
+      let parts = ()
+      if data.personalInfo.location != "" { parts.push(data.personalInfo.location) }
+      if data.personalInfo.phone != "" { parts.push(data.personalInfo.phone) }
+      if data.personalInfo.email != "" { parts.push(data.personalInfo.email) }
+      if data.personalInfo.websiteDisplay != "" {
+        if data.personalInfo.websiteHref != "" {
+          parts.push(link(data.personalInfo.websiteHref)[#data.personalInfo.websiteDisplay])
+        } else {
+          parts.push(data.personalInfo.websiteDisplay)
+        }
+      }
+      parts.join("  •  ")
+    }
+  ]
+]
+
+#if data.personalInfo.summary != "" [
+  #harvard_heading("Summary")
+  #data.personalInfo.summary
+]
+
+#let render_harvard_section(sec_id) = {
+  if sec_id == "education" and data.education.len() > 0 {
+    harvard_heading("Education")
+    for item in data.education [
+      #block(breakable: false, below: ${dens.itemGap})[
+        *#item.school* #h(1fr) #text(size: 9pt)[#item.location]
+        #linebreak()
+        #emph(item.degreeLine) #if item.gpa != "" [ #emph(" · GPA: " + item.gpa) ] #h(1fr) #text(size: 9pt, style: "italic")[#item.dateRange]
+      ]
+    ]
+  } else if sec_id == "experience" and data.experience.len() > 0 {
+    harvard_heading("Experience")
+    for item in data.experience [
+      #block(breakable: false, below: ${dens.itemGap})[
+        *#item.company* #h(1fr) #text(size: 9pt)[#item.location]
+        #linebreak()
+        #emph(item.position) #h(1fr) #text(size: 9pt, style: "italic")[#item.dateRange]
+        #harvard_bullets(item.bullets)
+      ]
+    ]
+  } else if sec_id == "projects" and data.projects.len() > 0 {
+    harvard_heading("Projects")
+    for item in data.projects [
+      #block(breakable: false, below: ${dens.itemGap})[
+        *#item.name* #if item.role != "" [ — #emph(item.role)] #if item.linkHref != "" [ (#link(item.linkHref)[Link])] #h(1fr) #text(size: 9pt)[#item.dateRange]
+        #harvard_bullets(item.bullets)
+      ]
+    ]
+  } else if sec_id == "skills" and data.skills.len() > 0 {
+    harvard_heading("Skills")
+    for grp in data.skills [
+      #if grp.skills.len() > 0 [
+        #block(breakable: false, below: 3pt)[*#grp.category:* #grp.skills.join(", ")]
+      ]
+    ]
+  } else if sec_id == "certifications" and data.certifications.len() > 0 {
+    harvard_heading("Certifications")
+    for cert in data.certifications [
+      #block(breakable: false, below: 3pt)[
+        *#cert.name* #if cert.issuer != "" [ — #cert.issuer] #h(1fr) #text(size: 9pt)[#cert.dateFormatted]
+      ]
+    ]
+  } else if sec_id == "awards" and data.awards.len() > 0 {
+    harvard_heading("Awards & Honors")
+    for aw in data.awards [
+      #block(breakable: false, below: 3pt)[
+        *#aw.title* #if aw.issuer != "" [ — #aw.issuer] #h(1fr) #text(size: 9pt)[#aw.dateFormatted]
+        #if aw.description != "" [ #linebreak() #text(fill: muted)[#aw.description] ]
+      ]
+    ]
+  } else if sec_id == "languages" and data.languages.len() > 0 {
+    harvard_heading("Languages")
+    let items = data.languages.map(l => if l.proficiency != "" { l.language + " (" + l.proficiency + ")" } else { l.language })
+    [#items.join(", ")]
+  } else if sec_id == "volunteer" and data.volunteer.len() > 0 {
+    harvard_heading("Leadership & Volunteer")
+    for vol in data.volunteer [
+      #block(breakable: false, below: ${dens.itemGap})[
+        *#vol.organization* #h(1fr) #text(size: 9pt)[#vol.dateRange]
+        #linebreak()
+        #emph(vol.role)
+        #harvard_bullets(vol.bullets)
+      ]
+    ]
+  }
+}
+
+#for sec in data.sectionOrder { render_harvard_section(sec) }
+
+#if show_decl and decl_text != "" [
+  #v(12pt)
+  #line(length: 100%, stroke: 0.5pt + muted)
+  #v(4pt)
+  #align(center)[#text(size: 8.5pt, style: "italic", fill: muted)[#decl_text]]
 ]
 `;
   }
@@ -798,6 +1085,175 @@ export function buildResumeTypst(
   #text(size: 9.7pt, fill: ink)[#data.personalInfo.summary]
 ]
 #for sec in data.sectionOrder { render_section(sec, section_heading_bar) }
+#render_declaration()
+`;
+
+    case "banner-pro":
+      return `${prelude}
+#let banner_contact() = {
+  let parts = ()
+  if data.personalInfo.email != "" { parts.push(data.personalInfo.email) }
+  if data.personalInfo.phone != "" { parts.push(data.personalInfo.phone) }
+  if data.personalInfo.location != "" { parts.push(data.personalInfo.location) }
+  if data.personalInfo.websiteDisplay != "" {
+    if data.personalInfo.websiteHref != "" {
+      parts.push(link(data.personalInfo.websiteHref)[#data.personalInfo.websiteDisplay])
+    } else {
+      parts.push(data.personalInfo.websiteDisplay)
+    }
+  }
+  text(size: 8.5pt, fill: rgb("#E5E7EB"))[#parts.join("  •  ")]
+}
+#box(width: 100%, fill: accent, radius: 6pt, inset: 14pt)[
+  #if has_photo [
+    #grid(
+      columns: (auto, 1fr),
+      column-gutter: 14pt,
+      align: horizon,
+      [
+        #box(width: 62pt, height: 62pt, radius: 6pt, clip: true, stroke: 1.5pt + white)[
+          #image("/avatar.jpg", width: 62pt, height: 62pt, fit: "cover")
+        ]
+      ],
+      [
+        #text(font: ${typo.headingFont}, size: 21pt, weight: "bold", fill: white)[#data.personalInfo.fullName]
+        #if data.personalInfo.title != "" [
+          #linebreak()
+          #text(size: 10.5pt, weight: "medium", fill: rgb("#F3F4F6"))[#data.personalInfo.title]
+        ]
+        #v(4pt)
+        #banner_contact()
+      ],
+    )
+  ] else [
+    #text(font: ${typo.headingFont}, size: 21pt, weight: "bold", fill: white)[#data.personalInfo.fullName]
+    #if data.personalInfo.title != "" [
+      #linebreak()
+      #text(size: 10.5pt, weight: "medium", fill: rgb("#F3F4F6"))[#data.personalInfo.title]
+    ]
+    #v(4pt)
+    #banner_contact()
+  ]
+]
+#if data.personalInfo.summary != "" [
+  #v(7pt)
+  #box(width: 100%, stroke: (left: 2.5pt + accent), inset: (left: 9pt, y: 2pt))[
+    #text(fill: muted)[#data.personalInfo.summary]
+  ]
+]
+#let side_ids = ("skills", "education", "certifications", "languages")
+#let main_secs = data.sectionOrder.filter(s => not side_ids.contains(s))
+#let side_secs = data.sectionOrder.filter(s => side_ids.contains(s))
+#v(4pt)
+#grid(
+  columns: (2.05fr, 1fr),
+  column-gutter: 16pt,
+  [ #for sec in main_secs { render_section(sec, section_heading_bar) } ],
+  [ #for sec in side_secs { render_section(sec, section_heading_bar) } ],
+)
+#render_declaration()
+`;
+
+    case "dark-sidebar":
+      return `${prelude}
+#let dark_side_heading(title) = {
+  block(sticky: true, above: 10pt, below: 4pt)[
+    #text(font: ${typo.headingFont}, size: 8pt, weight: "bold", fill: white, tracking: 0.08em)[#upper(title)]
+    #v(-4.5pt)
+    #line(length: 100%, stroke: 0.6pt + rgb("#D1D5DB"))
+  ]
+}
+#let render_dark_side_section(sec_id) = {
+  if sec_id == "skills" and data.skills.len() > 0 {
+    dark_side_heading("Skills")
+    for grp in data.skills [
+      #if grp.skills.len() > 0 [
+        #block(breakable: false, below: 4pt)[
+          #text(size: 8.4pt, weight: "bold", fill: white)[#grp.category]
+          #linebreak()
+          #text(size: 8.2pt, fill: rgb("#F3F4F6"))[#grp.skills.join(", ")]
+        ]
+      ]
+    ]
+  } else if sec_id == "education" and data.education.len() > 0 {
+    dark_side_heading("Education")
+    for item in data.education [
+      #block(breakable: false, below: 6pt)[
+        #text(size: 8.6pt, weight: "bold", fill: white)[#item.school]
+        #linebreak()
+        #text(size: 8.1pt, fill: rgb("#F3F4F6"))[#item.degreeLine]
+        #if item.gpa != "" [ #linebreak() #text(size: 7.9pt, fill: rgb("#E5E7EB"))[GPA: #item.gpa] ]
+        #if item.dateRange != "" [ #linebreak() #text(size: 7.9pt, fill: rgb("#E5E7EB"))[#item.dateRange] ]
+      ]
+    ]
+  } else if sec_id == "certifications" and data.certifications.len() > 0 {
+    dark_side_heading("Certifications")
+    for cert in data.certifications [
+      #block(breakable: false, below: 4pt)[
+        #text(size: 8.3pt, weight: "bold", fill: white)[#cert.name]
+        #if cert.issuer != "" [ #linebreak() #text(size: 8pt, fill: rgb("#F3F4F6"))[#cert.issuer] ]
+        #if cert.dateFormatted != "" [ #linebreak() #text(size: 7.8pt, fill: rgb("#E5E7EB"))[#cert.dateFormatted] ]
+      ]
+    ]
+  } else if sec_id == "languages" and data.languages.len() > 0 {
+    dark_side_heading("Languages")
+    for lang in data.languages [
+      #block(breakable: false, below: 2.5pt)[
+        #text(size: 8.2pt, fill: rgb("#F3F4F6"))[#text(weight: "bold", fill: white)[#lang.language]#if lang.proficiency != "" [ — #lang.proficiency]]
+      ]
+    ]
+  }
+}
+#let sidebar_ids = ("skills", "education", "certifications", "languages")
+#let main_secs = data.sectionOrder.filter(s => not sidebar_ids.contains(s))
+#let side_secs = data.sectionOrder.filter(s => sidebar_ids.contains(s))
+#grid(
+  columns: (32%, 1fr),
+  column-gutter: 16pt,
+  [
+    #box(width: 100%, fill: accent, inset: 13pt, radius: 6pt)[
+      #align(center)[
+        #if has_photo [
+          #box(width: 68pt, height: 68pt, radius: 6pt, clip: true, stroke: 1.5pt + white)[
+            #image("/avatar.jpg", width: 68pt, height: 68pt, fit: "cover")
+          ]
+        ] else [
+          #box(width: 68pt, height: 68pt, radius: 6pt, stroke: 1.5pt + white)[
+            #align(center + horizon)[
+              #text(font: ${typo.headingFont}, size: 18pt, weight: "bold", fill: white)[#data.personalInfo.initials]
+            ]
+          ]
+        ]
+      ]
+      #v(8pt)
+      #text(font: ${typo.headingFont}, size: 16.5pt, weight: "bold", fill: white)[#data.personalInfo.fullName]
+      #if data.personalInfo.title != "" [
+        #linebreak()
+        #text(size: 9.2pt, weight: "medium", fill: rgb("#E5E7EB"))[#data.personalInfo.title]
+      ]
+      #v(6pt)
+      #line(length: 100%, stroke: 0.6pt + rgb("#D1D5DB"))
+      #v(5pt)
+      #text(size: 8pt, fill: rgb("#F3F4F6"))[
+        #if data.personalInfo.email != "" [ #data.personalInfo.email #linebreak() ]
+        #if data.personalInfo.phone != "" [ #data.personalInfo.phone #linebreak() ]
+        #if data.personalInfo.location != "" [ #data.personalInfo.location #linebreak() ]
+        #if data.personalInfo.websiteDisplay != "" [
+          #if data.personalInfo.websiteHref != "" [ #link(data.personalInfo.websiteHref)[#data.personalInfo.websiteDisplay] ] else [ #data.personalInfo.websiteDisplay ]
+        ]
+      ]
+      #for sec in side_secs { render_dark_side_section(sec) }
+    ]
+  ],
+  [
+    #if data.personalInfo.summary != "" [
+      #section_heading_bar("Profile")
+      #text(fill: muted)[#data.personalInfo.summary]
+      #v(2pt)
+    ]
+    #for sec in main_secs { render_section(sec, section_heading_bar) }
+  ],
+)
 #render_declaration()
 `;
 

@@ -105,7 +105,11 @@ export type TemplateId =
   | "portrait-pro"
   | "academic"
   | "compact-tech"
-  | "editorial";
+  | "editorial"
+  | "jakes-resume"
+  | "harvard"
+  | "banner-pro"
+  | "dark-sidebar";
 
 export interface DesignConfig {
   paperSize: PaperSize;

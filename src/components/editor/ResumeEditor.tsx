@@ -336,7 +336,7 @@ export default function ResumeEditor() {
                   Profile Photo (1:1 Square)
                 </div>
                 <div className="text-[11px] text-stone-500 dark:text-stone-400">
-                  Auto-cropped 1:1 for Portrait 1:1 & Creative Rail templates.
+                  Auto-cropped 1:1 for photo-enabled templates.
                 </div>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
