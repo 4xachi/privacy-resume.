@@ -1,4 +1,4 @@
-const CACHE_NAME = "devj-cv-v4-cache";
+const CACHE_NAME = "devj-resume-v5-cache";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -62,7 +62,7 @@ export default function DesktopRail({
       <div className="flex flex-col items-center gap-4 w-full">
         <button
           onClick={() => onSelectTab("dashboard")}
-          title="DevJ-CV — Home"
+          title="DevJ-Resume — Home"
           className="w-11 h-11 rounded-2xl flex items-center justify-center bg-white/90 dark:bg-slate-900/90 text-[#082F5E] dark:text-white shadow-sm ring-1 ring-slate-900/10 dark:ring-white/15 cursor-pointer transition-transform active:scale-95"
         >
           <PrivacyCvLogo className="w-7 h-7" />

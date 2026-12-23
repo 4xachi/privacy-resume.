@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: devj-cv
+    name: devj-resume
     runtime: static
     buildCommand: npm install && npm run build
     staticPublishPath: ./dist

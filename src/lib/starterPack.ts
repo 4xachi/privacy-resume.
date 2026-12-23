@@ -84,7 +84,7 @@ export const STARTER_ROLE_PRESETS: StarterRolePreset[] = [
 ];
 
 export const STARTER_AI_DAILY_LIMIT = 3;
-export const STARTER_AI_QUOTA_KEY = "devj_cv_starter_ai_quota";
+export const STARTER_AI_QUOTA_KEY = "devj_resume_starter_ai_quota";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 9000;
 

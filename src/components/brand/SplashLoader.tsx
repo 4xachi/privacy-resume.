@@ -13,12 +13,12 @@ export default function SplashLoader({ show }: SplashLoaderProps) {
     <AnimatePresence>
       {show && (
         <motion.div
-          key="devj-cv-splash"
+          key="devj-resume-splash"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.985 }}
           transition={{ duration: prefersReducedMotion ? 0.15 : 0.32, ease: [0.22, 1, 0.36, 1] }}
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center studio-dot-grid select-none"
-          aria-label="Loading DevJ-CV"
+          aria-label="Loading DevJ-Resume"
         >
           <motion.div
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8, scale: 0.96 }}
@@ -36,7 +36,7 @@ export default function SplashLoader({ show }: SplashLoaderProps) {
             className="mt-4 text-center"
           >
             <div className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
-              DevJ-CV
+              DevJ-Resume
             </div>
           </motion.div>
         </motion.div>

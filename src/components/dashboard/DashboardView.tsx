@@ -23,7 +23,7 @@ interface DashboardViewProps {
   onStartTour: () => void;
 }
 
-const ONBOARDING_DISMISSED_KEY = "devj_cv_onboarding_dismissed";
+const ONBOARDING_DISMISSED_KEY = "devj_resume_onboarding_dismissed";
 
 export default function DashboardView({
   onOpenStudio,
@@ -147,7 +147,7 @@ export default function DashboardView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `devj-cv-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `devj-resume-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     addToast("Full local backup exported.", "success");
@@ -182,7 +182,7 @@ export default function DashboardView({
           <PrivacyCvLogo className="w-6 h-6" />
         </div>
         <span className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
-          DevJ-CV
+          DevJ-Resume
         </span>
       </div>
 

@@ -154,7 +154,7 @@ export default function StarterPackWizard({
 
       await createFromStarterPack(resumeName, result.resumeData, template);
       if (typeof localStorage !== "undefined") {
-        localStorage.setItem("devj_cv_onboarding_dismissed", "true");
+        localStorage.setItem("devj_resume_onboarding_dismissed", "true");
       }
 
       if (result.source === "ai") {

@@ -9,7 +9,7 @@ interface PrivacyCvLogoProps {
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 /**
- * Exact geometric monoline DevJ-CV monogram:
+ * Exact geometric monoline DevJ-Resume monogram:
  * Document outline with dog-ear corner, pointed shield base, and intertwined P + C strokes.
  */
 export default function PrivacyCvLogo({
@@ -32,7 +32,7 @@ export default function PrivacyCvLogo({
       <svg
         viewBox="0 0 120 140"
         className={className}
-        aria-label="DevJ-CV Logo"
+        aria-label="DevJ-Resume Logo"
         role="img"
       >
         {/* Outer document top-left & right-side */}
@@ -70,7 +70,7 @@ export default function PrivacyCvLogo({
     <svg
       viewBox="0 0 120 140"
       className={className}
-      aria-label="DevJ-CV Logo"
+      aria-label="DevJ-Resume Logo"
       role="img"
     >
       <motion.path
